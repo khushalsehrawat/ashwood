@@ -5,7 +5,7 @@ function glowSprite(r,g,b){
   rg.addColorStop(.5,`rgba(${r},${g},${b},.12)`);rg.addColorStop(1,`rgba(${r},${g},${b},0)`);
   x.fillStyle=rg;x.fillRect(0,0,256,256);return c;
 }
-const SPR={warm:glowSprite(255,176,92),pale:glowSprite(255,246,228),cold:glowSprite(170,204,255),gold:glowSprite(255,214,140)};
+const SPR={warm:glowSprite(255,176,92),pale:glowSprite(255,246,228),cold:glowSprite(170,204,255),gold:glowSprite(255,214,140),flare:glowSprite(255,112,64)};
 // opaque-to-clear disc used to cut light holes out of the darkness layer
 SPR.hole=(()=>{const c=mk(256,256),x=c.getContext('2d'),rg=x.createRadialGradient(128,128,0,128,128,128);
   rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(.5,'rgba(0,0,0,.82)');rg.addColorStop(.8,'rgba(0,0,0,.3)');rg.addColorStop(1,'rgba(0,0,0,0)');

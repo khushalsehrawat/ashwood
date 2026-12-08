@@ -54,3 +54,17 @@ Give every level three `b.ember(x,y)` and at least one `b.cp(x)` resting place a
 
 **Light rules:** carried lantern reach is 128 px, a set-down lantern reaches 155 px, and lamps have their own `r`.
 `ghost` planks need light, `umbra` planks need dark, `bramble` withers in light, `sunstone` wakes in light, and `shade` creatures are pushed back by it.
+
+## Added in 2.0
+
+- **Difficulty** (`core/config.js` → `DIFFS`): easy / medium / hard. Medium is the original game. Hazards run on
+  `L.ht`, a clock scaled by `DIFF.haz`; use `L.ht` (not `L.t`) for anything that should get faster on hard.
+- **Rope tasks**: every even-numbered level automatically ends with a rope crossing before the light
+  (`ropeTask` in `engine/level.js`; add `noRope:true` to a level to opt out).
+- **Water and boats**: `b.water(x0,x1,y=575)` (leave no ground under it) and `b.boat(x, x1, {spd, ch})`, a rope ferry
+  that sails from x to x1 while you stand on it. A gate across the river stops it until it opens.
+- **Enemies**: `b.crawl(x, x0, x1)` patrols flat ground (from level 5 on); `b.warden(triggerX, stopX)` is the main
+  villain's chase — put a wisp-lamp at stopX. The music switches to the `villain` mood while it is close.
+- **Flares** (`engine/flare.js`): G / ✸ / swipe down. Only in levels with foes; refilled at resting places.
+- **Tips**: `maybeTip(key)` pauses the game once per save to teach something (`controls`, `foe`, `warden`).
+- **Save v3** stores progress by level id (its name) plus statistics; older saves are migrated on load.

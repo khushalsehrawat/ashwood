@@ -21,7 +21,7 @@ const CH2=[
   b.cp(2660);
   b.shade(3000,380);b.hint(2850,430,'they will not come near the flame');
   b.ghost(3150,470,90);b.ember(3195,440);
-  b.bird(3300);b.exit(3400);
+  b.crawl(2820,2700,2950);b.bird(3300);b.exit(3400);
 }},
 {name:'the bramble road',ch:1,dark:.38,build:b=>{
   b.cp(60);b.g(-400,1060);
@@ -36,7 +36,7 @@ const CH2=[
   b.g(2300,3400);b.cp(2340);
   b.sunstone(2600,'g',{need:.5,hold:.5});b.bramble(2850,560,150);b.gate(3000,300,560,'g');
   b.hint(2700,400,'one flame, two needs');b.ember(2850,470);
-  b.cp(3060);b.exit(3300);
+  b.cp(3060);b.crawl(3170,3090,3240);b.exit(3300);
 }},
 {name:'the stone that wakes',ch:1,dark:.42,build:b=>{
   b.cp(60);b.g(-400,600);
@@ -47,13 +47,13 @@ const CH2=[
   b.crate(1300);b.sunstone(1768,'w',{y:360,need:.8,hold:.5});b.gate(1800,380,560,'w');b.ember(1720,370);
   b.cp(1900);
   b.ghost(2100,470,80);b.ghost(2220,380,80);b.ember(2260,320);
-  b.bird(2400);b.exit(2500);
+  b.crawl(2200,1960,2380);b.bird(2400);b.exit(2500);
 }},
 {name:'the light ferry',ch:1,dark:.45,build:b=>{
   b.cp(60);b.g(-400,500);
   b.hint(250,400,'leap into the rope  ·  ◀ ▶ to swing  ·  jump to let go');
   b.pit(500,860,780);b.rope(630,150,360);b.ember(770,465);
-  b.g(860,1700);b.cp(940);
+  b.g(860,1700);b.cp(940);b.crawl(1250,1050,1500);
   b.hint(1250,420,'a lantern can travel without you');
   b.hint(1560,380,'hang it on the hook  ·  F  or  ◉');
   b.hook(1680,494,720,0,7);
@@ -63,6 +63,19 @@ const CH2=[
   b.bramble(2800,600,140);b.ember(2800,470);
   b.exit(3100);
 }},
+{name:'the lantern barge',ch:1,dark:.5,build:b=>{
+  b.cp(60);b.g(-400,1000);
+  b.hint(260,420,'the old river gate wakes to light');
+  b.crawl(560,380,880);b.ember(640,470);
+  b.cp(930);
+  b.water(1000,2600);b.boat(1000,2400);
+  b.hint(1250,400,'carry the flame to the stone at the gate');
+  b.sunstone(1650,'r',{y:470,need:.4,hold:3});b.gate(1700,300,610,'r');
+  b.rock(1980,1910);b.shade(2150,360);b.ember(2120,470);
+  b.g(2600,3800);b.cp(2650);
+  b.crawl(3000,2800,3280);b.ember(3000,470);
+  b.exit(3400);
+}},
 {name:'the shade hollow',ch:1,dark:.62,build:b=>{
   b.cp(60);b.g(-400,520);
   b.hint(200,420,'they wake when the flame is far');
@@ -70,7 +83,7 @@ const CH2=[
   for(const x of[520,615,710,805])b.umbra(x,560,95);b.ember(710,470);
   b.g(900,1200);b.lamp(1050,470,{r:140});b.hint(1050,390,'stand in the pale light');
   for(const x of[1200,1295,1390,1485])b.umbra(x,560,95);b.ember(1390,470);
-  b.g(1580,2850);b.lamp(1730,470,{r:140});b.cp(1950);
+  b.g(1580,2850);b.lamp(1730,470,{r:140});b.cp(1950);b.crawl(1800,1620,1930);
   b.crush(2200,80,560,1.6,0);b.crush(2350,80,560,1.6,.5);
   b.cp(2500);b.shade(2420,280);
   b.bramble(2650,560,150);
@@ -87,7 +100,7 @@ const CH2=[
   b.hint(1500,380,'the far lamp listens to the plate');
   b.bridge(2000,560,300,'B');b.ember(1850,470);
   b.g(2000,2900);b.bramble(2150,560,150);b.bramble(2300,560,150);b.lamp(2240,430,{r:150,ch:'L'});
-  b.cp(2450);
+  b.cp(2450);b.crawl(2700,2500,2880);
   b.ghost(2600,470,80);b.ghost(2720,380,80);b.ember(2760,320);
   b.exit(3000);
 }}

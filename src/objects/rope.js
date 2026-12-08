@@ -30,5 +30,12 @@ defineObject('rope',{
     for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i];ctx.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);}
     const e=r.pts[r.n];ctx.lineTo(e.x,e.y);ctx.stroke();
     ctx.beginPath();ctx.ellipse(e.x,e.y+3,3.5,5,0,0,TAU);ctx.fill();
+  },
+  emit(r,L){ // a cue at the top of the forward swing: the moment to let go
+    if(P.rope!==r||P.dead||state!=='play')return;
+    const n=r.pts[P.ri],off=n.x-r.ax;if(!(off>85&&P.vx>10))return;
+    const x=P.x+P.w/2,p=.6+.4*Math.sin(L.t*16);
+    ctx.strokeStyle=`rgba(255,214,150,${.7*p})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,P.y+16,24+4*p,0,TAU);ctx.stroke();
+    ctx.font='italic 16px Georgia,serif';ctx.textAlign='center';ctx.fillStyle=`rgba(255,226,180,${.95*p})`;ctx.fillText('jump!',x,P.y-22);
   }
 });

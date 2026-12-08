@@ -1,9 +1,9 @@
 /* ---------- objects/pendulum.js : b.pend(pivotX, pivotY, length, amplitude, speed, phase) — swinging boulder ---------- */
-const bob=p=>{const a=p.A*Math.sin(L.t*p.w+p.ph);return{x:p.px+Math.sin(a)*p.L,y:p.py+Math.cos(a)*p.L,a};};
+const bob=p=>{const a=p.A*Math.sin(L.ht*p.w+p.ph);return{x:p.px+Math.sin(a)*p.L,y:p.py+Math.cos(a)*p.L,a};};
 defineObject('pend',{
   make:(px,py,len,A,w,ph)=>({px,py,L:len,A,w,ph,r:34,s0:0}),
   init(p,L,k){p.shape=poly(60+k+L.i*7,10,36);},
-  update(p,dt,L){const s=Math.sin(L.t*p.w+p.ph);if(p.s0>0!==s>0&&near(p.px,700))sfx('whoosh',p.px);p.s0=s;},
+  update(p,dt,L){const s=Math.sin(L.ht*p.w+p.ph);if(p.s0>0!==s>0&&near(p.px,700))sfx('whoosh',p.px);p.s0=s;},
   hazard:p=>{const b=bob(p),qx=clamp(b.x,P.x,P.x+P.w),qy=clamp(b.y,P.y,P.y+P.h);return(qx-b.x)**2+(qy-b.y)**2<(p.r*.9)**2;},
   draw(p){
     ctx.fillStyle=ctx.strokeStyle='#080808';

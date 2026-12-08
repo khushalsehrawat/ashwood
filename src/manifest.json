@@ -20,6 +20,7 @@
     "engine/lights.js",
     "engine/player.js",
     "engine/lantern.js",
+    "engine/flare.js",
     "engine/world.js",
 
     "objects/lamp.js",
@@ -29,6 +30,8 @@
     "objects/gate.js",
     "objects/bridge.js",
     "objects/mover.js",
+    "objects/water.js",
+    "objects/boat.js",
     "objects/hook.js",
     "objects/crumb.js",
     "objects/pop.js",
@@ -42,6 +45,8 @@
     "objects/pendulum.js",
     "objects/rope.js",
     "objects/shade.js",
+    "objects/crawler.js",
+    "objects/warden.js",
     "objects/ember.js",
     "objects/bird.js",
     "objects/deco.js",
@@ -49,6 +54,7 @@
     "levels/chapter1.js",
     "levels/chapter2.js",
     "levels/chapter3.js",
+    "levels/chapter4.js",
     "levels/prologue.js",
     "levels/index.js",
 

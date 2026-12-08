@@ -44,6 +44,7 @@ function drawGlows(cx,cy){
   ctx.globalCompositeOperation='screen';
   for(const l of L.lights){
     if(l.lantern){glowAt(SPR.warm,l.x-cx,l.y-cy,l.r*1.7,l.a*.55);glowAt(SPR.gold,l.x-cx,l.y-cy,l.r*.55,l.a*.7);}
+    else if(l.col==='flare'){glowAt(SPR.flare,l.x-cx,l.y-cy,l.r*1.5,l.a*.6);glowAt(SPR.gold,l.x-cx,l.y-cy,l.r*.4,l.a*.8);}
     else glowAt(SPR[l.col]||SPR.warm,l.x-cx,l.y-cy,l.r*1.15,(l.a??1)*.6);
   }
   for(const l of L.glows)glowAt(SPR[l.col]||SPR.warm,l.x-cx,l.y-cy,l.r*1.3,(l.a??1)*.6);
@@ -57,8 +58,8 @@ function drawGlows(cx,cy){
 }
 function drawFilm(){
   ctx.fillStyle=`rgba(255,255,255,${Math.random()*.03})`;ctx.fillRect(0,0,W,H);
-  if(Math.random()<.05){ctx.fillStyle=Math.random()<.5?'rgba(255,255,255,.18)':'rgba(0,0,0,.25)';ctx.fillRect(Math.random()*W,0,Math.max(1,1.4/S),H);}
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.075;ctx.fillStyle=grains[(T*24|0)%4];ctx.translate(-Math.random()*256,-Math.random()*256);ctx.fillRect(0,0,cv.width+256,cv.height+256);ctx.restore();
+  if(Math.random()<.025){ctx.fillStyle=Math.random()<.5?'rgba(255,255,255,.18)':'rgba(0,0,0,.25)';ctx.fillRect(Math.random()*W,0,Math.max(1,1.4/S),H);}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.045;ctx.fillStyle=grains[(T*24|0)%4];ctx.translate(-Math.random()*256,-Math.random()*256);ctx.fillRect(0,0,cv.width+256,cv.height+256);ctx.restore();
   ctx.drawImage(vig,0,0);
 }
 let bars=0;

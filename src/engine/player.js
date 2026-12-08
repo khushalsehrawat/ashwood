@@ -2,6 +2,8 @@
 const P={x:60,y:524,w:20,h:36,vx:0,vy:0,on:false,face:1,phase:0,coy:0,jb:0,act:0,push:false,pull:null,dead:false,dT:0,
   step:0,scr:0,scarf:[],gnd:null,sq:0,rope:null,ri:0,ropeCD:0,kneel:0,noLantern:false,auto:null,autoSpd:120};
 const K={left:0,right:0,jump:0,act:0};
+const GK={left:0,right:0,jump:0,act:0}; // the same keys, held by touch gestures
+const held=k=>K[k]||GK[k];
 const drop={x:0,y:0,vx:0,vy:0,on:false};
 
 // where the lantern hangs from the hand (shared by physics and drawing)
@@ -25,14 +27,14 @@ function moveCrateX(c,dx){c.x+=dx;for(const s of L.sol){if(s===c||!ov(c,s))conti
 function playerUpdate(dt){
   if(P.dead)return deadUpdate(dt);
   const ctl=state==='play';
-  const ix=P.auto!==null?P.auto:(ctl?(K.right?1:0)-(K.left?1:0):0);
+  const ix=P.auto!==null?P.auto:(ctl?(held('right')?1:0)-(held('left')?1:0):0);
   P.jb-=dt;P.coy-=dt;P.act-=dt;P.ropeCD-=dt;
   if(P.rope)return ropeHang(dt,ix,ctl);
   if(P.gnd&&P.gnd.mv){P.x+=P.gnd.vx;P.y+=P.gnd.vy;}
 
-  // hold ✋ beside a crate to drag it
+  // hold H beside a crate to drag it
   P.pull=null;
-  if(ctl&&K.act&&P.on)for(const c of L.objs.crate){
+  if(ctl&&held('act')&&P.on)for(const c of L.objs.crate){
     if(Math.abs(c.y+c.h-(P.y+P.h))>4)continue;
     if(Math.abs(c.x+c.w-P.x)<5){P.pull=c;P.face=-1;break;}
     if(Math.abs(P.x+P.w-c.x)<5){P.pull=c;P.face=1;break;}
@@ -40,9 +42,9 @@ function playerUpdate(dt){
   const max=P.auto!==null?P.autoSpd:P.pull?PHYS.pull:P.push?PHYS.push:PHYS.run;
   P.vx=lerp(P.vx,ix*max,Math.min(1,dt*(P.on?PHYS.accG:PHYS.accA)));
   if(ix&&!P.pull)P.face=ix;
-  if(P.on)P.coy=PHYS.coyote;
-  if(ctl&&P.jb>0&&P.coy>0){P.vy=-PHYS.jump;P.jb=0;P.coy=0;P.on=false;P.sq=-.22;sfx('jump',P.x);dust(P.x+P.w/2,P.y+P.h,3);}
-  if(!K.jump&&P.vy<-PHYS.cut)P.vy=lerp(P.vy,-PHYS.cut,Math.min(1,dt*20));
+  if(P.on)P.coy=DIFF.coy;
+  if(ctl&&P.jb>0&&P.coy>0){P.vy=-PHYS.jump;P.jb=0;P.coy=0;P.on=false;P.sq=-.22;sfx('jump',P.x);Save.stat('jumps');dust(P.x+P.w/2,P.y+P.h,3);}
+  if(!held('jump')&&P.vy<-PHYS.cut)P.vy=lerp(P.vy,-PHYS.cut,Math.min(1,dt*20));
   P.vy=Math.min(PHYS.fall,P.vy+G*dt);
 
   const sl=L.sol,px=P.x;P.x+=P.vx*dt;P.push=false;
@@ -66,7 +68,7 @@ function playerUpdate(dt){
   }
   if(P.gnd&&P.gnd.cb&&P.gnd.st===0&&ctl){P.gnd.st=1;P.gnd.t=0;sfx('crack',P.x);}
   if(P.on&&!wasOn&&vy0>300){sfx('land',P.x,clamp(vy0/1200,.3,1));P.sq=clamp(vy0/2800,.06,.28);dust(P.x+P.w/2,P.y+P.h,Math.round(vy0/150));}
-  if(P.on&&Math.abs(P.vx)>40){P.step+=Math.abs(P.vx)*dt;if(P.step>36){P.step=0;sfx('step',P.x);}}
+  if(P.on&&Math.abs(P.vx)>40){P.step+=Math.abs(P.vx)*dt;if(P.step>36){P.step=0;const g=P.gnd;sfx(g&&(g.mv||g.crate||g.cb)?'stepWood':'step',P.x,.55+Math.min(.45,Math.abs(P.vx)/500));}}
   P.phase+=Math.abs(P.vx)*dt*.09;
   P.sq=lerp(P.sq,0,Math.min(1,dt*10));
 
@@ -74,7 +76,7 @@ function playerUpdate(dt){
   if(!P.on&&P.ropeCD<=0&&ctl){
     const cx=P.x+P.w/2,cy=P.y+12;
     for(const r of L.objs.rope)for(let i=2;i<=r.n;i++){const n=r.pts[i];
-      if((n.x-cx)**2+(n.y-cy)**2<24*24){P.rope=r;P.ri=i;n.px=n.x-P.vx*dt;n.py=n.y-P.vy*dt*.5;sfx('rope',n.x);break;}}
+      if((n.x-cx)**2+(n.y-cy)**2<DIFF.grab*DIFF.grab){P.rope=r;P.ri=i;n.px=n.x-P.vx*dt;n.py=n.y-P.vy*dt*.5;sfx('rope',n.x);Save.stat('ropes');break;}}
   }
   scarfUpdate(dt);
 }
@@ -83,7 +85,7 @@ function ropeHang(dt,ix,ctl){
   const r=P.rope,n=r.pts[P.ri];
   if(ix){n.x+=ix*1150*dt*dt;P.face=ix;}
   P.x=n.x-P.w/2;P.y=n.y-6;P.vx=(n.x-n.px)/dt;P.vy=(n.y-n.py)/dt;P.on=false;P.gnd=null;
-  if(ctl&&P.jb>0){P.jb=0;P.rope=null;P.ropeCD=.3;P.vx*=1.08;P.vy=Math.min(P.vy,0)-430;P.sq=-.2;sfx('jump',P.x);}
+  if(ctl&&P.jb>0){P.jb=0;P.rope=null;P.ropeCD=.3;P.vx*=DIFF.fling;P.vy=Math.min(P.vy,0)-430;P.sq=-.2;sfx('jump',P.x);}
   else if(ctl&&P.act>0){P.act=0;P.rope=null;P.ropeCD=.45;}
   P.phase+=dt*3;
   scarfUpdate(dt);

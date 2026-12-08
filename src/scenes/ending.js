@@ -4,7 +4,7 @@ const Ending={
   start(){
     state='ending';this.t=0;this.bloom=0;this.sent=false;this.flash=0;this.done=false;UI.scr='';
     P.auto=1;P.autoSpd=80;Music.set('ending');
-    Save.d.done=1;Save.d.cur=LEVELS.length-1;Save.write();
+    Save.d.done=1;Save.d.cur=Math.min(LI+1,LEVELS.length-1);Save.d.unlocked=Math.max(Save.d.unlocked,Save.d.cur);Save.write();
   },
   tree(){return{x:L.exit.x+300,y:L.exit.y-190};},
   update(dt){
@@ -34,7 +34,9 @@ const Ending={
     if(a>0){ctx.fillStyle=`rgba(255,250,240,${a})`;ctx.font='italic 26px Georgia,serif';ctx.fillText('and the wood remembered its colour.',W/2,190);}
     const b=smooth(11.5,13,t);
     if(b>0){ctx.font='15px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${b*.8})`;
-      ctx.fillText(`${LEVELS.length} levels walked   ·   ${Save.d.deaths} falls along the way   ·   ${Save.total()} of ${LEVELS.length*3} embers`,W/2,226);}
+      ctx.fillText(`${LI+1} levels walked   ·   ${Save.d.deaths} falls along the way   ·   ${Save.total()} embers found`,W/2,226);}
+    const c=smooth(13.5,15,t);
+    if(c>0){ctx.font='italic 18px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${c*.85})`;ctx.fillText('…but far below, in the drowned hollow, something old opened its eyes.',W/2,H-140);}
     if(this.done){ctx.font='italic 16px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${.45+.3*Math.sin(T*2.4)})`;ctx.fillText(isTouch?'tap to return':'press any key to return',W/2,H-90);}
   }
 };

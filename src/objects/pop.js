@@ -2,7 +2,7 @@
 defineObject('pop',{
   make:(x0,x1,y,per,ph,up)=>({x0,x1,y,per,ph,up,h:0}),
   update(p,dt,L){
-    const u=((L.t/p.per+p.ph)%1+1)%1,tg=u<p.up?16:u>.88?4:0,h0=p.h;
+    const u=((L.ht/p.per+p.ph)%1+1)%1,tg=u<p.up?16:u>.88?4:0,h0=p.h;
     p.h=lerp(p.h,tg,Math.min(1,dt*(tg>p.h?30:10)));
     if(h0<8&&p.h>=8&&near(p.x0,700))sfx('thorn',p.x0);
   },

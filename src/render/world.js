@@ -38,11 +38,54 @@ function drawWorld(cx,cy){
   if(!LN.held&&!P.noLantern&&!(P.dead&&drop.on))drawLanternBody(LN.x,LN.y);
   drawPlayer();
   if(P.dead&&drop.on){ctx.fillStyle='#050505';ctx.fillRect(drop.x-3,drop.y-5,6,9);}
+  drawFlares();
   drawLayerObjs('front',cx,cy);
   drawParts(['bit','puff']);
 }
 // after the darkness and the grade: things that glow, glyphs, hints
+// warm (or cold) light catching the top edges of the ground it touches
+function drawRim(cx){
+  ctx.globalCompositeOperation='lighter';
+  for(const l of L.lights){
+    const col=l.col==='cold'?'170,200,255':l.col==='flare'?'255,130,80':'255,190,120',r=l.r*1.1;
+    for(const s of L.sol){
+      if(s.h<8||s.x>cx+W+40||s.x+s.w<cx-40)continue;
+      const dy=s.y-l.y;if(dy<-r*.25||dy>r)continue;
+      const half=Math.sqrt(r*r-dy*dy),a0=Math.max(s.x,l.x-half),a1=Math.min(s.x+s.w,l.x+half);if(a1<=a0)continue;
+      const k=(l.a??1)*clamp(1-Math.abs(dy)/r,0,1)*(l.lantern?.55:.42);
+      const g=ctx.createLinearGradient(l.x-half,0,l.x+half,0);
+      g.addColorStop(0,`rgba(${col},0)`);g.addColorStop(.5,`rgba(${col},${k})`);g.addColorStop(1,`rgba(${col},0)`);
+      ctx.fillStyle=g;ctx.fillRect(a0,s.y,a1-a0,1.8);
+      ctx.fillStyle=g;ctx.globalAlpha=.25;ctx.fillRect(a0,s.y+1.8,a1-a0,5);ctx.globalAlpha=1;
+    }
+  }
+  ctx.globalCompositeOperation='source-over';
+}
+// small prompts for the hold-H actions
+const actWord=()=>isTouch&&Save.d.ctrl===1?'press & hold right side':'hold  H';
+function drawPrompts(){
+  if(state!=='play'||P.dead||!P.on)return;
+  const pr=(x,y,t)=>{const a=.65+.25*Math.sin(T*4);ctx.font='italic 15px Georgia,serif';ctx.textAlign='center';
+    const w=ctx.measureText(t).width+20;ctx.fillStyle=`rgba(8,8,10,${.5*a})`;ctx.fillRect(x-w/2,y-16,w,22);
+    ctx.fillStyle=`rgba(255,226,180,${a})`;ctx.fillText(t,x,y);};
+  for(const c of L.objs.crate){
+    if(Math.abs(c.y+c.h-(P.y+P.h))>4)continue;
+    const side=Math.abs(c.x+c.w-P.x)<6||Math.abs(P.x+P.w-c.x)<6;
+    if(side&&!P.pull){pr(c.x+c.w/2,c.y-16,`${actWord()}  to pull`);return;}
+  }
+  for(const lv of L.objs.lever)if(Math.abs(P.x+P.w/2-lv.x)<46&&Math.abs(P.y+P.h-lv.y)<6){pr(lv.x,lv.y-78,`${isTouch&&Save.d.ctrl===1?'press & hold right side':'press  H'}  to throw`);return;}
+  if(LN.held&&!P.noLantern)for(const hk of L.objs.hook){const hp=handPos();if(dist(hp.x,hp.y,hk.x,hk.y)<LIGHT.hook){pr(hk.x,hk.y-70,isTouch?'tap ◉ to hang the lantern':'F  to hang the lantern');return;}}
+}
+// at the start of each level: which way the light is
+function drawStartArrow(){
+  if(state!=='play'||L.time>5||P.x>L.start+260||P.dead)return;
+  const a=clamp(Math.min(L.time*2,5-L.time),0,1)*.85,x=P.x+P.w/2+70,y=P.y+10;
+  for(let i=0;i<3;i++){const k=(.5+.5*Math.sin(T*5-i*.9))*a;ctx.strokeStyle=`rgba(255,214,160,${k})`;ctx.lineWidth=2.4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(x+i*16,y-9);ctx.lineTo(x+i*16+9,y);ctx.lineTo(x+i*16,y+9);ctx.stroke();}
+  ctx.font='italic 14px Georgia,serif';ctx.textAlign='left';ctx.fillStyle=`rgba(255,226,190,${a*.8})`;ctx.fillText('to the light',x+56,y+5);
+}
 function drawEmissive(cx,cy){
+  drawRim(cx);
   for(const n of TORDER){const Ty=Types[n];if(!Ty.emit)continue;for(const o of L.objs[n])Ty.emit(o,L,cx,cy);}
   // reach of the lights (so you can plan where light lands)
   if(L.ch>0||L.i<0)for(const l of L.lights){if(!l.ring)continue;
@@ -53,5 +96,8 @@ function drawEmissive(cx,cy){
   ctx.font='italic 17px Georgia,serif';ctx.textAlign='center';
   if(state==='play'||state==='paused')for(const[hx,hy,s]of L.hints){const a=clamp(1-Math.abs(P.x-hx)/520,0,1);if(a<=0)continue;
     ctx.fillStyle=light?`rgba(232,230,218,${.62*a})`:`rgba(18,18,16,${.62*a})`;ctx.fillText(s,hx,hy);}
-  drawParts(['spark','leaf']);
+  emitFlares();
+  drawPlayerEyes();
+  drawParts(['spark','leaf','mote','drop']);
+  drawPrompts();drawStartArrow();
 }

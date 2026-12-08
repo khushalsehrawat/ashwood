@@ -3,10 +3,10 @@ const crushRect=c=>({x:c.x,y:c.b-900,w:c.w,h:900});
 defineObject('crush',{
   make:(x,w,y,per,ph)=>({x,w,y,per,ph,b:y-260,pu:0,tr:false}),
   update(c,dt,L){
-    const u=((L.t/c.per+c.ph)%1+1)%1;let k;
+    const u=((L.ht/c.per+c.ph)%1+1)%1;let k;
     if(u<.45)k=0;else if(u<.53)k=((u-.45)/.08)**2;else if(u<.7)k=1;else k=1-(u-.7)/.3;
     c.b=lerp(c.y-260,c.y,k);c.tr=u>.34&&u<.45;
-    if(c.pu<.53&&u>=.53&&near(c.x)){sfx('thump',c.x);if(Math.abs(c.x-P.x)<300)addShake(4);dust(c.x+c.w/2,c.y,3);}
+    if(c.pu<.53&&u>=.53&&near(c.x)){sfx('thump',c.x);if(Math.abs(c.x-P.x)<300){addShake(4);sfx('stoneHit',c.x,.45);}dust(c.x+c.w/2,c.y,3);sparks(c.x+c.w/2,c.y-2,7,150);}
     c.pu=u;
   },
   hazard:c=>{const r=crushRect(c);return ov(P,{x:r.x+3,y:r.y,w:r.w-6,h:r.h-2});},

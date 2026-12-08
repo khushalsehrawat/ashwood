@@ -4,6 +4,7 @@
 function computeLights(){
   const Ls=L.lights,Gs=L.glows;Ls.length=0;Gs.length=0;
   const lp=lanternLight();if(lp)Ls.push(lp);
+  flareLights(Ls);
   eachObj('light',(T,o)=>{const l=T.light(o,L);if(l)(l.mech===false?Gs:Ls).push(l);});
   for(let i=1;i<=cpI&&i<L.cps.length;i++){const c=L.cps[i];Gs.push({x:c.x-10,y:c.y-34,r:34,col:'warm',a:.55+.1*Math.sin(T*9+i),mech:false});}
 }

@@ -11,7 +11,7 @@ const CH1=[
   b.cp(1060);b.cp(1680,410);b.cp(2760);b.cp(3560);b.exit(4500);
   b.bird(560);b.bird(610);b.post(300);
   b.ember(1250,470);b.ember(2300,330);b.ember(3130,470);
-  b.hint(150,430,'←  →  walk        space  jump');b.hint(1130,430,'some things can be moved');b.hint(1870,290,'E  or  ✋  to pull');
+  b.hint(150,430,'←  →  walk        space  jump');b.hint(1130,430,'some things can be moved');b.hint(1870,290,'hold  H  beside it to pull');
   b.hint(2800,430,'R  returns you to the last resting place');b.hint(3600,430,'the way opens under weight');
 }},
 {name:'the thorn steps',ch:0,dark:0,build:b=>{
@@ -32,7 +32,9 @@ const CH1=[
 {name:'the hollow gate',ch:0,dark:0,build:b=>{
   b.cp(60);b.g(-400,700);b.crate(300);b.g(700,1100,430);b.pop(780,980,430,1.6,0,.4);
   b.g(1100,2800);b.cp(1120);b.crate(1200);b.rock(1450,1310);b.plate(1550,560,120,'g');b.gate(1850,300,560,'g');
-  b.cp(1900);b.pend(2150,90,430,.8,2.1,0);b.pend(2350,90,430,.8,2.1,1.9);b.pend(2550,90,430,.8,2.1,3.8);
+  b.cp(1900);
+  // the three swinging stones: hung higher on easy (rarely touch you) and a little higher on medium; hard is unchanged
+  {const len={easy:405,medium:412}[DIFF.key]||430;b.pend(2150,90,len,.8,2.1,0);b.pend(2350,90,len,.8,2.1,1.9);b.pend(2550,90,len,.8,2.1,3.8);}
   b.g(2920,3000,500);b.g(3110,3190,440);b.g(3320,4500,500);b.cp(3340,500);b.exit(3800);
   b.ember(880,350);b.ember(1760,480);b.ember(3150,370);b.bird(3500);b.bird(3540);
 }},
@@ -43,11 +45,26 @@ const CH1=[
   b.mover(2160,520,90,250,0,2.2);b.mover(2520,520,90,0,-200,2);b.g(2660,2720,320);b.mover(2780,360,90,200,200,2.4);
   b.g(3080,4400);b.cp(3100);b.rock(3260,3120);b.rock(3350,3210);b.rock(3440,3300);b.rock(3530,3390);b.exit(3800);
   b.ember(1030,250);b.ember(1710,480);b.ember(2690,250);
+  b.crawl(3700,3590,3780);b.hint(3420,420,'something crawls by the light  ·  G  or  ✸  throws a flare');
 }},
 {name:'the gallows grove',ch:0,dark:0,build:b=>{
   b.cp(60);b.g(-400,1000);b.pend(780,90,430,.85,2.2,0);b.g(1130,1700);b.pend(1300,90,430,.85,2.4,1);b.pend(1500,90,430,.85,2.4,2.5);
   b.g(1820,1900,500);b.g(2030,3400);b.cp(2060);b.pop(2150,2300,560,1.8,0,.45);b.pop(2400,2550,560,1.8,.5,.45);b.pend(2350,90,430,.8,2,0);
   b.crush(2800,80,560,1.6,0);b.crush(2950,80,560,1.6,.5);b.cp(3060);b.g(3530,4500);b.exit(3900);
   b.ember(1065,470);b.ember(1860,430);b.ember(3465,470);b.bird(400);b.post(200);
+  b.crawl(520,330,650);
+}},
+{name:'the still water',ch:0,dark:0,build:b=>{
+  b.cp(60);b.g(-400,1600);b.post(220);b.bird(420);b.bird(470);
+  b.hint(330,430,'the river has taken the road');
+  b.crawl(1000,820,1250);b.ember(1000,470);
+  b.cp(1360);b.hint(1440,430,'step onto the boat  ·  it carries you across');
+  b.water(1600,2600);b.boat(1600,2400);
+  b.rock(1990,1920);b.rock(2280,2210);b.ember(2140,470);
+  b.g(2600,3000);b.cp(2660);
+  b.hint(2780,430,'stones fall where the cliffs lean  ·  keep moving on the deck');
+  b.water(3000,3600);b.boat(3000,3400);b.rock(3330,3260);
+  b.g(3600,4800);b.cp(3640);b.crawl(3900,3700,4080);b.ember(3900,470);
+  b.exit(4200);
 }}
 ];

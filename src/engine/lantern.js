@@ -36,6 +36,8 @@ function lanternRecall(tgt=null){
 
 function lanternUpdate(dt){
   if(P.noLantern)return;
+  // dust motes drifting through the warm light
+  if(Math.random()<dt*5)addPart({x:LN.x+rand(-110,110),y:LN.y+rand(-100,50),vx:rand(-8,8),vy:rand(-12,-2),s:rand(.8,1.8),r:0,vr:0,life:rand(2.2,4),max:4,g:0,k:'mote'});
   if(LN.held){const hp=handPos();LN.x=hp.x;LN.y=hp.y;return;}
   if(LN.fly){
     LN.fly+=dt/.85;const t=ease(Math.min(1,LN.fly));

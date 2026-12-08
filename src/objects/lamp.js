@@ -8,7 +8,7 @@ defineObject('lamp',{
   init(l){l.k=(l.ch==null&&!l.per)?1:0;},
   update(l,dt,L){
     let act=true,warn=false;
-    if(l.per){const u=((L.t/l.per+l.ph)%1+1)%1;act=u<l.on;warn=act&&u>l.on-.13;}
+    if(l.per){const u=((L.ht/l.per+l.ph)%1+1)%1;act=u<l.on;warn=act&&u>l.on-.13;}
     if(l.ch!=null)act=act&&powered(L,l.ch);
     const tgt=act?(warn?(Math.sin(L.t*55)>0?1:.4):1):0;
     l.k=lerp(l.k,tgt,Math.min(1,dt*(tgt>l.k?14:9)));

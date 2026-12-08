@@ -13,7 +13,8 @@ function drawHUD(){
   ctx.textAlign='left';ctx.fillText(`${ROMAN[LI]}  ·  ${L.name}`,x0,y-13);
   ctx.textAlign='right';ctx.fillText(`${Math.ceil(Math.max(0,L.exit.x-P.x)/40)} m to the light`,x1,y-13);
   ctx.font='13px Georgia,serif';ctx.fillStyle='rgba(235,235,228,.45)';
-  ctx.textAlign='left';ctx.fillText(`level ${LI+1} of ${LEVELS.length}   ·   falls ${deaths}`,x0,y+22);
+  ctx.textAlign='left';ctx.fillText(`level ${LI+1} of ${LEVELS.length}   ·   ${DIFF.name}   ·   falls ${deaths}`,x0,y+22);
+  drawFlareHUD(x1,y);
   // embers found in this level
   const em=L.objs.ember;
   for(let k=0;k<em.length;k++){const e=em[k],has=e.taken||e.got,x=x1-k*16-4,yy=y+18;
@@ -34,4 +35,20 @@ function drawCard(){
   ctx.font='italic 15px Georgia,serif';ctx.fillStyle=`rgba(${c},${a*.6})`;ctx.fillText(`chapter ${ROMAN[L.ch]}  ·  ${CHAPTERS[L.ch].name}`,W/2,188);
   ctx.font='300 54px Georgia,serif';ctx.fillStyle=`rgba(${c},${a*.85})`;ctx.fillText(ROMAN[LI],W/2,245);
   ctx.font='italic 22px Georgia,serif';ctx.fillText(L.name,W/2,282);
+}
+
+// the flare satchel, top right
+function flareIcon(x,y,on,a=1){
+  ctx.save();ctx.translate(x,y);ctx.rotate(-.5);
+  ctx.fillStyle=on?`rgba(255,150,95,${.95*a})`:`rgba(235,235,228,${.22*a})`;ctx.fillRect(-2,-7,4,13);
+  if(on){ctx.fillStyle=`rgba(255,236,200,${a})`;ctx.beginPath();ctx.arc(0,-8,2.2,0,TAU);ctx.fill();}
+  ctx.restore();
+}
+function drawFlareHUD(x1,y){
+  if(!flaresOn())return;
+  const bx=Math.min(W-36,x1+70);
+  ctx.textAlign='right';ctx.font='12px Georgia,serif';ctx.fillStyle='rgba(235,235,228,.5)';ctx.fillText('flares',bx+6,y+22);
+  for(let k=0;k<DIFF.flares;k++){const x=bx-k*15;flareIcon(x,y-2,k<FL.n,1);}
+  if(FL.flash>0){ctx.globalCompositeOperation='screen';glowAt(SPR.flare,bx-((DIFF.flares-1)*7.5),y-2,40,FL.flash*.8);ctx.globalCompositeOperation='source-over';}
+  if(FL.empty>0){ctx.textAlign='center';ctx.font='italic 15px Georgia,serif';ctx.fillStyle=`rgba(255,170,130,${FL.empty})`;ctx.fillText('no flares left  ·  the next resting place refills them',W/2,y+74);}
 }

@@ -1,6 +1,6 @@
 /* ---------- audio/sfx.js : every sound effect, synthesized and placed in stereo ----------
    sfx(name, worldX?, volume?)  — worldX pans the sound by where it happens on screen.      */
-const REVERB={die:.6,chime:.7,ember:.6,rest:.6,stone:.5,gate:.35,thump:.35,bloom:.8,recall:.5,emberRise:.6,whoosh:.3,lampOn:.5,plankOn:.5,uiOk:.3,ui:.2,step:.06,crackle:.1,scrape:.1};
+const REVERB={die:.6,chime:.7,ember:.6,rest:.6,stone:.5,gate:.35,thump:.35,bloom:.8,recall:.5,emberRise:.6,whoosh:.3,lampOn:.5,plankOn:.5,uiOk:.3,ui:.2,step:.05,stepWood:.06,crackle:.1,scrape:.1,stoneHit:.45,splash:.45,roar:.8,wardenStep:.4,wardenHit:.6,shriek:.5,star:.6,tip:.5,flare:.35};
 
 function sfx(n,wx,vol=1){
   if(!AU.ctx||!Save.d.sfx)return;
@@ -27,7 +27,22 @@ function sfx(n,wx,vol=1){
   const bell=(f,g,dur,dl=0)=>{tone(f,f,dur,g,'sine',dl,.004);tone(f*2.756,f*2.756,dur*.45,g*.3,'sine',dl,.002);tone(f*5.404,f*5.404,dur*.2,g*.12,'sine',dl,.002);};
 
   switch(n){
-    case'step':noise(.06,'bandpass',rand(480,900),1.3,.07);tone(120,70,.05,.025);break;
+    case'step':noise(.09,'lowpass',rand(220,320),1.1,.17*vol,{att:.006});noise(.05,'bandpass',rand(1300,2100),2,.02*vol,{dl:.012});tone(92,52,.08,.05*vol);break;
+    case'stepWood':noise(.07,'bandpass',rand(520,760),4,.08*vol);tone(150,105,.06,.035*vol,'triangle');break;
+    case'stoneHit':tone(78,36,.4,.3*vol);noise(.3,'lowpass',420,.8,.22*vol,{f1:90});for(let i=0;i<5;i++)noise(.03,'bandpass',rand(2400,4400),6,.05*vol,{dl:rand(0,.09)});bell(rand(1900,2500),.012*vol,.18,.01);break;
+    case'splash':noise(.55,'bandpass',900,.7,.17*vol,{f1:280,att:.01});noise(.3,'highpass',3200,.8,.06*vol);tone(170,60,.22,.06*vol);break;
+    case'oar':noise(.38,'bandpass',680,1.2,.05*vol,{f1:320,att:.09});noise(.12,'highpass',2800,1,.012*vol,{dl:.05});break;
+    case'board':tone(115,72,.28,.12,'triangle');noise(.18,'bandpass',480,2.5,.07);noise(.4,'lowpass',300,.7,.05,{dl:.05});break;
+    case'dock':tone(88,58,.32,.11*vol);noise(.22,'lowpass',420,1,.08*vol);noise(.08,'bandpass',900,3,.04*vol,{dl:.06});break;
+    case'flare':noise(.7,'bandpass',2600,.8,.1,{f1:1100,att:.02});noise(.35,'highpass',5200,1,.05);tone(260,880,.25,.018,'sawtooth');break;
+    case'flareBurn':noise(.05,'bandpass',rand(1500,3600),2,.02*vol);break;
+    case'chitter':for(let i=0;i<5;i++)noise(.03,'bandpass',rand(2500,4100),8,.04,{dl:i*.05});tone(900,640,.16,.012,'square');break;
+    case'shriek':tone(1500,520,.45,.03*vol,'sawtooth');noise(.4,'highpass',3000,1,.05*vol);noise(.3,'bandpass',1200,3,.03*vol,{dl:.05});break;
+    case'roar':tone(48,34,2.6,.32,'triangle',0,.5);noise(2.4,'lowpass',210,.7,.2,{att:.6});tone(97,78,2.2,.035,'sawtooth',0,.7);bell(147,.03,2.5,.3);break;
+    case'wardenStep':tone(52,30,.5,.24*vol);noise(.35,'lowpass',170,.6,.13*vol);break;
+    case'wardenHit':tone(70,38,.9,.22,'triangle');noise(.7,'lowpass',320,.7,.15);bell(220,.03,1);noise(.5,'highpass',4000,1,.04,{att:.05});break;
+    case'tip':bell(880,.03,1.1);bell(1320,.016,.9,.09);break;
+    case'star':bell(1046*vol,.035,1.3);bell(1568*vol,.016,1,.04);break;
     case'land':noise(.16,'lowpass',520,1,.15*vol,{f1:160});tone(95,45,.14,.13*vol);break;
     case'jump':noise(.18,'bandpass',1500,.9,.035,{f1:600});break;
     case'die':tone(110,28,.95,.32);noise(.8,'lowpass',420,.7,.22,{f1:70});bell(2350,.035,.6,.02);bell(3120,.02,.4,.07);break;
