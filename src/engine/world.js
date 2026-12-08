@@ -1,0 +1,82 @@
+/* ---------- engine/world.js : game state, level flow, the per-tick simulation ----------
+   states: boot → intro (prologue) → title ⇄ select → play ⇄ paused → clear → … → ending   */
+let state='boot',T=0,L=null,LI=0,cpI=0,fade=1,card=0,deaths=0,clearT=0,slowmo=0;
+
+function buildSolids(){
+  const a=L.sol;a.length=0;
+  for(const s of L.statics)a.push(s);
+  eachObj('solid',(T,o)=>{const r=T.solid(o,L);if(r)a.push(r);});
+}
+function resetObjects(cx){eachObj('reset',(T,o)=>T.reset(o,L,cx));}
+
+function respawn(){
+  const c=L.cps[cpI];
+  Object.assign(P,{x:c.x,y:c.y-P.h,vx:0,vy:0,dead:false,on:false,face:1,gnd:null,rope:null,sq:0,pull:null,jb:0,act:0});
+  Object.assign(LN,{held:true,fly:0,hook:null,on:null,tgt:null});drop.on=false;
+  resetObjects(c.x);scarfReset();camSnap();
+  L.sig={};L.sigN={};
+  computeLights();buildSolids();
+}
+function loadLevel(i){
+  LI=i;L=buildLevel(i<0?PROLOGUE:LEVELS[i],i);cpI=0;parts=[];
+  P.auto=null;P.kneel=0;P.noLantern=false;
+  respawn();fade=1;card=i>=0?3.6:0;
+}
+function startLevel(i){
+  loadLevel(i);state='play';deaths=0;UI.scr='';
+  Save.d.cur=i;Save.write();Music.set(CHAPTERS[L.ch].mood);
+}
+function toTitle(){loadLevel(0);state='title';UI.scr='';Music.set('title');}
+function openSelect(){state='select';UI.scr='select';UI.focus=Math.min(Save.d.cur,Save.d.unlocked);}
+function pauseGame(){if(state==='play'&&!P.dead){state='paused';UI.scr='';for(const k in K)K[k]=0;}}
+function resumeGame(){if(state==='paused')state='play';}
+
+function die(){
+  if(P.dead||state!=='play')return;
+  P.dead=true;P.dT=0;P.rope=null;addShake(12);deaths++;Save.d.deaths++;slowmo=.45;sfx('die',P.x);
+  if(LN.held&&!P.noLantern){const hp=handPos();Object.assign(drop,{x:hp.x,y:hp.y,vx:P.vx*.4+rand(-60,60),vy:-260,on:true});}else drop.on=false;
+  for(let i=0;i<34;i++)addPart({x:P.x+Math.random()*P.w,y:P.y+Math.random()*P.h,vx:rand(-210,210)+P.vx*.3,vy:-Math.random()*520-60,s:rand(2,7),r:Math.random()*6,vr:rand(-7,7),life:rand(1.6,2.6),max:2.4,c:'#050505',g:1,k:'bit'});
+  if(LN.held)sparks(P.x+10,P.y+20,14,200);
+}
+
+function completeLevel(){
+  sfx('chime');
+  Save.best(LI,deaths,L.time);
+  Save.d.unlocked=Math.max(Save.d.unlocked,Math.min(LI+1,LEVELS.length-1));
+  if(LI===LEVELS.length-1){Save.write();Ending.start();return;}
+  Save.d.cur=LI+1;Save.write();
+  state='clear';clearT=0;P.auto=1;P.autoSpd=120;UI.scr='';
+}
+
+function simulate(dt){
+  if(!L)return;
+  L.t+=dt;card=Math.max(0,card-dt);
+  if(state==='play'&&!P.dead)L.time+=dt;
+  shadeNear=0;
+  computeLights();
+  buildSolids();
+  for(const n of TORDER){const Ty=Types[n];if(Ty.update)for(const o of L.objs[n])Ty.update(o,dt,L);}
+  buildSolids();
+  playerUpdate(dt);
+  lanternUpdate(dt);
+
+  if(state==='play'&&!P.dead){
+    if(P.y>1000)die();
+    eachObj('hazard',(Ty,o)=>{if(!P.dead&&Ty.hazard(o,L))die();});
+    for(let i=cpI+1;i<L.cps.length;i++){const c=L.cps[i];
+      if(P.x>c.x&&P.on&&Math.abs(P.y+P.h-c.y)<4){cpI=i;sfx('rest',c.x);sparks(c.x-10,c.y-30,10,90);if(!LN.held&&!LN.tgt)lanternRecall();}}
+    if(!P.dead&&P.x>L.exit.x)completeLevel();
+  }
+  L.sig=L.sigN;L.sigN={};
+  updateParts(dt);updateAsh(dt);camUpdate(dt);
+  if(!P.dead&&state!=='intro'&&state!=='ending')fade=Math.max(0,fade-dt*1.8);
+}
+
+function tick(dt){
+  T+=dt;audioTick(dt);UI.t+=dt;
+  if(state==='boot'||state==='paused')return;
+  if(state==='intro')Prologue.update(dt);
+  if(state==='ending')Ending.update(dt);
+  if(state==='clear')clearT+=dt;
+  simulate(dt);
+}

@@ -1,0 +1,56 @@
+# Ashwood — source
+
+The game is written as many small files in this folder. `npm run build` merges them, in the
+order listed in `manifest.json`, into the single self-contained `www/index.html` that the
+Android app ships (no internet needed, no bundler, no libraries). The build also checks for
+syntax errors and tells you which file broke.
+
+```
+npm run build     # merge src/ → www/index.html (+ copies it into the Android project)
+npm run watch     # rebuild automatically while you edit
+npm run sync      # build, then `cap sync android`
+```
+
+Open `www/index.html` in Chrome to play-test on a computer. Never edit `www/index.html` itself,
+because the next build overwrites it.
+
+## Folders
+
+| Folder | What lives there |
+|---|---|
+| `core/` | constants (`config.js`: physics, light reach, chapters), math helpers, save data, the canvas |
+| `art/` | pre-rendered forest layers, glow sprites, wiring glyphs, the Heart-tree |
+| `audio/` | `engine.js` mixer + hall reverb + wind, `sfx.js` every sound effect, `music.js` generative score |
+| `engine/` | object registry, level builder, camera, particles, lights, player, lantern, world loop |
+| `objects/` | **one file per object type** (see below) |
+| `levels/` | `chapter1/2/3.js` level scripts, `prologue.js`, `index.js` (play order) |
+| `render/` | world drawing, the wanderer, darkness / colour grade / film effects, HUD |
+| `ui/` | small canvas UI kit + title, level select, pause and level-complete screens |
+| `scenes/` | the opening prologue and the ending |
+| `input/` | keyboard, touch buttons, taps, Android back button |
+
+## Adding an object
+
+1. Create `objects/myThing.js`:
+   ```js
+   defineObject('myThing',{
+     make:(x,y)=>({x,y}),                         // b.myThing(x,y) in a level
+     update(o,dt,L){ /* every 1/120 s */ },
+     solid:o=>({x:o.x,y:o.y,w:40,h:20}),          // optional: something to stand on
+     hazard:o=>ov(P,{x:o.x,y:o.y,w:40,h:20}),     // optional: kills on touch
+     draw(o,L,cx,cy){ ctx.fillStyle=INK; ctx.fillRect(o.x,o.y,40,20); }
+   });
+   ```
+2. Add `"objects/myThing.js"` to `manifest.json` (anywhere in the objects block).
+3. Use `b.myThing(1200,500)` in a level. All available hooks are described at the top of `engine/registry.js`.
+
+## Adding a level
+
+Add an entry to a chapter array in `levels/`. Ground top is `y=560`. The player jumps about 118 px high and 160 px across.
+Give every level three `b.ember(x,y)` and at least one `b.cp(x)` resting place after each hard part.
+
+**Wiring:** plates, levers and sun-stones power a *channel* name; gates, bridges, movers, hooks and lamps listen to it.
+`b.gate(x,300,560,['a','b'])` opens only when both `a` and `b` are powered. Matching glyphs are drawn on both ends automatically.
+
+**Light rules:** carried lantern reach is 128 px, a set-down lantern reaches 155 px, and lamps have their own `r`.
+`ghost` planks need light, `umbra` planks need dark, `bramble` withers in light, `sunstone` wakes in light, and `shade` creatures are pushed back by it.

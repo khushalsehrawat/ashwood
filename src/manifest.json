@@ -1,0 +1,70 @@
+{
+  "css": ["styles/game.css"],
+  "js": [
+    "core/config.js",
+    "core/util.js",
+    "core/save.js",
+    "core/canvas.js",
+
+    "art/backdrop.js",
+    "art/sprites.js",
+
+    "audio/engine.js",
+    "audio/sfx.js",
+    "audio/music.js",
+
+    "engine/registry.js",
+    "engine/level.js",
+    "engine/camera.js",
+    "engine/particles.js",
+    "engine/lights.js",
+    "engine/player.js",
+    "engine/lantern.js",
+    "engine/world.js",
+
+    "objects/lamp.js",
+    "objects/plate.js",
+    "objects/lever.js",
+    "objects/sunstone.js",
+    "objects/gate.js",
+    "objects/bridge.js",
+    "objects/mover.js",
+    "objects/hook.js",
+    "objects/crumb.js",
+    "objects/pop.js",
+    "objects/crusher.js",
+    "objects/spike.js",
+    "objects/ghost.js",
+    "objects/umbra.js",
+    "objects/bramble.js",
+    "objects/crate.js",
+    "objects/rock.js",
+    "objects/pendulum.js",
+    "objects/rope.js",
+    "objects/shade.js",
+    "objects/ember.js",
+    "objects/bird.js",
+    "objects/deco.js",
+
+    "levels/chapter1.js",
+    "levels/chapter2.js",
+    "levels/chapter3.js",
+    "levels/prologue.js",
+    "levels/index.js",
+
+    "render/world.js",
+    "render/player.js",
+    "render/effects.js",
+    "render/hud.js",
+    "render/render.js",
+
+    "ui/ui.js",
+    "ui/menus.js",
+
+    "scenes/prologue.js",
+    "scenes/ending.js",
+
+    "input/input.js",
+    "main.js"
+  ]
+}

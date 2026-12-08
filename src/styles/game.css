@@ -1,0 +1,19 @@
+/* VOICE: hushed, eerie, patient. IDEA: an old silent film reel of a grey forest, one warm flame.
+   COLOUR: greyscale world; amber is reserved for the lantern and embers, pale blue for wisp lamps. */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;outline:none}
+
+#touch{position:fixed;inset:0;display:none;pointer-events:none}
+#touch.on{display:block}
+#touch .g{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:flex-end}
+#touch .left{left:max(22px,env(safe-area-inset-left))}
+#touch .right{right:max(22px,env(safe-area-inset-right))}
+#touch button{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.13),rgba(255,255,255,.03));color:rgba(255,255,255,.72);
+  font:22px Georgia,serif;touch-action:none;transition:transform .07s,background .07s;padding:0}
+#touch button.down{transform:scale(.9);background:rgba(255,255,255,.22)}
+#touch button.big{width:82px;height:82px}
+#touch button.lamp{color:rgba(255,200,130,.95);border-color:rgba(255,190,120,.45);
+  background:radial-gradient(circle at 50% 45%,rgba(255,180,100,.22),rgba(255,180,100,.03))}
+#pb{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:46px!important;height:46px!important;font-size:13px!important}

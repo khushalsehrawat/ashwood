@@ -1,0 +1,74 @@
+/* ---------- audio/sfx.js : every sound effect, synthesized and placed in stereo ----------
+   sfx(name, worldX?, volume?)  — worldX pans the sound by where it happens on screen.      */
+const REVERB={die:.6,chime:.7,ember:.6,rest:.6,stone:.5,gate:.35,thump:.35,bloom:.8,recall:.5,emberRise:.6,whoosh:.3,lampOn:.5,plankOn:.5,uiOk:.3,ui:.2,step:.06,crackle:.1,scrape:.1};
+
+function sfx(n,wx,vol=1){
+  if(!AU.ctx||!Save.d.sfx)return;
+  const A=AU.ctx,t=A.currentTime;
+  const out=A.createGain();out.gain.value=vol;
+  if(A.createStereoPanner){const p=A.createStereoPanner();p.pan.value=wx==null?0:clamp((wx-cam.x-W/2)/(W*.6),-1,1)*.75;out.connect(p);p.connect(AU.sfx);}
+  else out.connect(AU.sfx);
+  const send=A.createGain();send.gain.value=REVERB[n]??.25;out.connect(send);send.connect(AU.revIn);
+
+  // filtered noise burst; f1 sweeps the filter
+  const noise=(dur,type,f0,q,g,o={})=>{
+    const dl=o.dl||0,s=A.createBufferSource();s.buffer=AU.NB;
+    const f=A.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t+dl);if(o.f1)f.frequency.exponentialRampToValueAtTime(o.f1,t+dl+dur);f.Q.value=q;
+    const e=A.createGain();e.gain.setValueAtTime(.0001,t);e.gain.setValueAtTime(.0001,t+dl);e.gain.linearRampToValueAtTime(g,t+dl+(o.att||.004));e.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);
+    s.connect(f).connect(e).connect(out);s.start(t+dl,Math.random()*1.5);s.stop(t+dl+dur+.05);
+  };
+  // pitched tone with a pitch glide
+  const tone=(f0,f1,dur,g,type='sine',dl=0,att=.012)=>{
+    const o=A.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t+dl);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dl+dur);
+    const e=A.createGain();e.gain.setValueAtTime(.0001,t);e.gain.setValueAtTime(.0001,t+dl);e.gain.linearRampToValueAtTime(g,t+dl+att);e.gain.exponentialRampToValueAtTime(.0001,t+dl+dur);
+    o.connect(e).connect(out);o.start(t+dl);o.stop(t+dl+dur+.05);
+  };
+  // struck bell: fundamental plus inharmonic partials
+  const bell=(f,g,dur,dl=0)=>{tone(f,f,dur,g,'sine',dl,.004);tone(f*2.756,f*2.756,dur*.45,g*.3,'sine',dl,.002);tone(f*5.404,f*5.404,dur*.2,g*.12,'sine',dl,.002);};
+
+  switch(n){
+    case'step':noise(.06,'bandpass',rand(480,900),1.3,.07);tone(120,70,.05,.025);break;
+    case'land':noise(.16,'lowpass',520,1,.15*vol,{f1:160});tone(95,45,.14,.13*vol);break;
+    case'jump':noise(.18,'bandpass',1500,.9,.035,{f1:600});break;
+    case'die':tone(110,28,.95,.32);noise(.8,'lowpass',420,.7,.22,{f1:70});bell(2350,.035,.6,.02);bell(3120,.02,.4,.07);break;
+    case'thump':tone(72,34,.5,.32);noise(.35,'lowpass',260,.7,.17);break;
+    case'rumble':noise(1.5,'lowpass',150,.5,.17,{att:.3});tone(45,38,1.4,.06,'sine',0,.3);break;
+    case'crack':noise(.12,'bandpass',2200,4,.07);noise(.05,'highpass',3200,1,.03,{dl:.04});break;
+    case'crumble':noise(.6,'lowpass',420,.8,.14,{f1:110});for(let i=0;i<5;i++)noise(.05,'bandpass',rand(700,1600),3,.04,{dl:rand(0,.4)});break;
+    case'scrape':noise(.12,'bandpass',rand(250,330),2.5,.05);break;
+    case'gate':for(let i=0;i<9;i++)noise(.05,'bandpass',rand(1800,3200),6,.022,{dl:i*.11});tone(62,48,1.1,.08,'triangle');noise(1,'lowpass',180,.5,.07);break;
+    case'gateShut':tone(84,40,.45,.22);noise(.3,'lowpass',320,.6,.15);bell(410,.025,.7);break;
+    case'plate':tone(90,58,.25,.12);noise(.15,'lowpass',420,1,.08);break;
+    case'chime':[392,523,659,784].forEach((f,i)=>bell(f,.05,3.4,i*.42));break;
+    case'creak':{const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(80,t);o.frequency.linearRampToValueAtTime(55,t+1.5);
+      const v=A.createOscillator();v.frequency.value=13;const vg=A.createGain();vg.gain.value=9;v.connect(vg).connect(o.frequency);
+      const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=3;const g=A.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.08,t+.1);g.gain.linearRampToValueAtTime(.0001,t+1.6);
+      o.connect(f).connect(g).connect(out);o.start(t);v.start(t);o.stop(t+1.7);v.stop(t+1.7);break;}
+    case'place':bell(1760,.035,.3);bell(2630,.015,.2,.03);noise(.08,'lowpass',700,1,.08);break;
+    case'clink':bell(2100,.02*vol,.18);break;
+    case'pick':tone(1200,1800,.2,.03,'triangle');noise(.25,'bandpass',900,.8,.03,{f1:2400,att:.05});break;
+    case'hang':bell(1500,.03,.35);for(let i=0;i<4;i++)noise(.04,'bandpass',2800,6,.02,{dl:.05+i*.05});break;
+    case'recall':tone(500,1700,.9,.025,'triangle',0,.2);noise(.9,'highpass',5000,1,.025,{att:.3});[1320,1760,2093].forEach((f,i)=>bell(f,.018,.8,.6+i*.08));break;
+    case'ember':[880,1175,1319,1760].forEach((f,i)=>bell(f,.03,1.3,i*.06));noise(.5,'highpass',6000,1,.02,{att:.05});break;
+    case'emberRise':tone(300,900,1.6,.03,'sine',0,.4);noise(1.4,'highpass',5000,1,.015,{att:.5});break;
+    case'rest':bell(196,.07,2.6);bell(392,.03,2);bell(587,.015,1.4,.05);break;
+    case'stone':tone(220,330,.9,.05,'triangle',0,.15);tone(330,495,.9,.03,'triangle',0,.2);bell(660,.025,1.4,.5);break;
+    case'stoneOff':tone(330,150,.7,.04,'triangle');break;
+    case'plankOn':bell(1318,.016,.6);bell(1975,.008,.5,.02);break;
+    case'plankOff':tone(990,640,.35,.014);break;
+    case'umbraOff':noise(.5,'bandpass',900,.8,.05,{f1:260});tone(70,48,.45,.06);break;
+    case'umbraOn':noise(.45,'lowpass',240,.6,.06,{att:.1});break;
+    case'wither':noise(.45,'highpass',2600,1,.05);for(let i=0;i<6;i++)noise(.03,'bandpass',rand(2000,5000),4,.03,{dl:rand(0,.35)});break;
+    case'regrow':noise(.4,'bandpass',600,2,.04,{f1:1400,att:.15});break;
+    case'lampOn':bell(660,.022,.6);noise(.2,'highpass',4000,1,.02);break;
+    case'lampOff':tone(440,300,.3,.016);break;
+    case'flutter':for(let i=0;i<7;i++)noise(.05,'bandpass',rand(1200,1900),1.5,.045,{dl:i*.045});break;
+    case'whoosh':noise(.42,'bandpass',480,1.1,.06,{f1:1000,att:.15});break;
+    case'thorn':noise(.08,'highpass',3000,1,.05);tone(700,1100,.06,.018,'triangle');break;
+    case'rope':noise(.18,'bandpass',300,3,.05);tone(160,120,.2,.03,'triangle');break;
+    case'crackle':noise(.02,'bandpass',rand(1800,4200),3,.012*vol);break;
+    case'ui':tone(880,880,.08,.022,'triangle');break;
+    case'uiOk':tone(660,990,.14,.03,'triangle');bell(1320,.012,.4,.05);break;
+    case'bloom':[196,294,392,494,587,740].forEach((f,i)=>tone(f,f,6,.035,'sine',i*.12,1.4));noise(3,'bandpass',800,.6,.05,{f1:3000,att:1});break;
+  }
+}

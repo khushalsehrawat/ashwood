@@ -1,0 +1,37 @@
+/* ---------- render/hud.js : progress thread, embers, level card ---------- */
+function drawHUD(){
+  {const g=ctx.createLinearGradient(0,0,0,92);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,92);}
+  const x0=W*.24,x1=W*.76,y=40,span=L.exit.x-L.start,pos=x=>x0+(x1-x0)*clamp((x-L.start)/span,0,1);
+  const prog=clamp((P.x-L.start)/span,0,1),px=x0+(x1-x0)*prog;
+  ctx.lineCap='round';ctx.lineWidth=2;ctx.strokeStyle='rgba(235,235,228,.22)';ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+  ctx.strokeStyle='rgba(245,245,238,.8)';ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(px,y);ctx.stroke();
+  L.cps.forEach((c,i)=>{if(!i)return;const tx=pos(c.x);ctx.strokeStyle=i<=cpI?'rgba(255,205,140,.9)':'rgba(235,235,228,.3)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx,y-5);ctx.lineTo(tx,y+5);ctx.stroke();});
+  ctx.globalCompositeOperation='screen';glowAt(SPR.pale,x1,y,26,.9);glowAt(SPR.warm,px,y,20,1);ctx.globalCompositeOperation='source-over';
+  ctx.fillStyle='rgba(255,236,200,.95)';ctx.beginPath();ctx.arc(px,y,3.2,0,TAU);ctx.fill();
+  ctx.fillStyle='rgba(235,235,228,.6)';ctx.beginPath();ctx.arc(x1,y,4,0,TAU);ctx.fill();
+  ctx.font='italic 15px Georgia,serif';ctx.fillStyle='rgba(235,235,228,.78)';
+  ctx.textAlign='left';ctx.fillText(`${ROMAN[LI]}  ·  ${L.name}`,x0,y-13);
+  ctx.textAlign='right';ctx.fillText(`${Math.ceil(Math.max(0,L.exit.x-P.x)/40)} m to the light`,x1,y-13);
+  ctx.font='13px Georgia,serif';ctx.fillStyle='rgba(235,235,228,.45)';
+  ctx.textAlign='left';ctx.fillText(`level ${LI+1} of ${LEVELS.length}   ·   falls ${deaths}`,x0,y+22);
+  // embers found in this level
+  const em=L.objs.ember;
+  for(let k=0;k<em.length;k++){const e=em[k],has=e.taken||e.got,x=x1-k*16-4,yy=y+18;
+    ctx.save();ctx.translate(x,yy);ctx.rotate(PI/4);
+    if(has){ctx.fillStyle=e.taken?'rgba(255,200,130,.95)':'rgba(255,200,130,.5)';ctx.fillRect(-3.5,-3.5,7,7);}
+    else{ctx.strokeStyle='rgba(235,235,228,.35)';ctx.lineWidth=1;ctx.strokeRect(-3.5,-3.5,7,7);}
+    ctx.restore();}
+  if(!LN.held&&!P.noLantern&&!LN.fly){
+    ctx.font='italic 14px Georgia,serif';ctx.textAlign='center';ctx.fillStyle=`rgba(255,210,160,${.45+.15*Math.sin(T*3)})`;
+    ctx.fillText('the lantern waits behind you',W/2,y+50);
+  }
+}
+function drawCard(){
+  if(card<=0||state!=='play')return;
+  const a=clamp(Math.min(card,3.6-card)*1.4,0,1),light=L.dark>.25;
+  const c=light?'236,234,224':'10,10,9';
+  ctx.textAlign='center';
+  ctx.font='italic 15px Georgia,serif';ctx.fillStyle=`rgba(${c},${a*.6})`;ctx.fillText(`chapter ${ROMAN[L.ch]}  ·  ${CHAPTERS[L.ch].name}`,W/2,188);
+  ctx.font='300 54px Georgia,serif';ctx.fillStyle=`rgba(${c},${a*.85})`;ctx.fillText(ROMAN[LI],W/2,245);
+  ctx.font='italic 22px Georgia,serif';ctx.fillText(L.name,W/2,282);
+}
