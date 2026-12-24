@@ -1,18 +1,17 @@
 {
-  "css": ["styles/game.css"],
+  "css": [
+    "styles/game.css"
+  ],
   "js": [
     "core/config.js",
     "core/util.js",
     "core/save.js",
     "core/canvas.js",
-
     "art/backdrop.js",
     "art/sprites.js",
-
     "audio/engine.js",
     "audio/sfx.js",
     "audio/music.js",
-
     "engine/registry.js",
     "engine/level.js",
     "engine/camera.js",
@@ -22,7 +21,6 @@
     "engine/lantern.js",
     "engine/flare.js",
     "engine/world.js",
-
     "objects/lamp.js",
     "objects/plate.js",
     "objects/lever.js",
@@ -47,29 +45,41 @@
     "objects/shade.js",
     "objects/crawler.js",
     "objects/warden.js",
+    "objects/clash.js",
+    "objects/zip.js",
+    "objects/cap.js",
+    "objects/bat.js",
+    "objects/roller.js",
+    "objects/gust.js",
+    "objects/raider.js",
+    "bosses/base.js",
+    "bosses/mossback.js",
+    "bosses/widow.js",
+    "bosses/moth.js",
+    "bosses/golem.js",
+    "bosses/king.js",
+    "bosses/serpent.js",
+    "bosses/lastwarden.js",
+    "objects/glim.js",
     "objects/ember.js",
     "objects/bird.js",
     "objects/deco.js",
-
     "levels/chapter1.js",
     "levels/chapter2.js",
     "levels/chapter3.js",
     "levels/chapter4.js",
+    "levels/new.js",
     "levels/prologue.js",
     "levels/index.js",
-
     "render/world.js",
     "render/player.js",
     "render/effects.js",
     "render/hud.js",
     "render/render.js",
-
     "ui/ui.js",
     "ui/menus.js",
-
     "scenes/prologue.js",
     "scenes/ending.js",
-
     "input/input.js",
     "main.js"
   ]

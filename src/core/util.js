@@ -11,4 +11,6 @@ const rectDist=(x,y,r)=>Math.hypot(clamp(x,r.x,r.x+r.w)-x,clamp(y,r.y,r.y+r.h)-y
 const circRect=(x,y,rad,r)=>rectDist(x,y,r)<rad;
 const rand=(a,b)=>a+Math.random()*(b-a);
 const poly=(seed,n,r0)=>{const r=rng(seed),a=[];for(let i=0;i<n;i++){const ang=i/n*TAU,rr=r0*(.82+r()*.28);a.push([Math.cos(ang)*rr,Math.sin(ang)*rr]);}return a;};
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function haptic(p){if(Save.d.hap&&navigator.vibrate)try{navigator.vibrate(p);}catch(e){}}
 const fmtTime=s=>{s=Math.max(0,s|0);return `${(s/60)|0}:${String(s%60).padStart(2,'0')}`;};

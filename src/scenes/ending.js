@@ -36,7 +36,7 @@ const Ending={
     if(b>0){ctx.font='15px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${b*.8})`;
       ctx.fillText(`${LI+1} levels walked   ·   ${Save.d.deaths} falls along the way   ·   ${Save.total()} embers found`,W/2,226);}
     const c=smooth(13.5,15,t);
-    if(c>0){ctx.font='italic 18px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${c*.85})`;ctx.fillText('…but far below, in the drowned hollow, something old opened its eyes.',W/2,H-140);}
+    if(c>0){ctx.font='italic 18px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${c*.85})`;ctx.fillText('The Warden sleeps. Somewhere, a small light is still walking.',W/2,H-140);}
     if(this.done){ctx.font='italic 16px Georgia,serif';ctx.fillStyle=`rgba(255,250,240,${.45+.3*Math.sin(T*2.4)})`;ctx.fillText(isTouch?'tap to return':'press any key to return',W/2,H-90);}
   }
 };

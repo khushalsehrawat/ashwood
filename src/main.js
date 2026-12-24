@@ -22,4 +22,4 @@ function perfWatch(dt){
   perfT+=dt;perfN++;
   if(perfT>4){const avg=perfT/perfN;perfT=perfN=0;if(avg>1/48&&perfDrop<2){perfDrop++;fit();}}
 }
-window.__ashwood={get state(){return state;},get L(){return L;},P,LN,K,GK,FL,DIFFS,setDiff,startLevel,tick,render,Save,LEVELS,press,die,lanternPlace,lanternTake,throwFlare,simulate,get cpI(){return cpI;},get DIFF(){return DIFF;}};
+window.__ashwood={get state(){return state;},get L(){return L;},P,LN,K,GK,FL,DIFFS,setDiff,startLevel,tick,render,drop,DIFFS_:DIFFS,toTitle,openSelect,openWardrobe,openStats,openHelp,UI,Music,AU,MOODS,Types,CHAIN,cam,parts:()=>parts,respawn,completeLevel,pend:()=>({state,TIP}),setState(v){state=v;},setCp(i){cpI=i;},get deaths(){return deaths;},Save,LEVELS,press,die,lanternPlace,lanternTake,throwFlare,simulate,get cpI(){return cpI;},get DIFF(){return DIFF;}};

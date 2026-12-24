@@ -11,7 +11,9 @@ function drawExit(cx){
   const e=L.exit;
   if(e.kind==='tree'){ctx.drawImage(HEART,e.x+300-500,e.y-1060,1000,1100);return;}
   const ex=e.x+200,ey=e.y;if(ex+200<cx||ex-40>cx+W)return;
-  ctx.fillStyle='#0c0c0b';ctx.fillRect(ex,ey-230,22,230);ctx.fillRect(ex+130,ey-230,22,230);ctx.fillRect(ex-14,ey-252,180,26);
+  ctx.fillStyle='#0a0b0c';for(const x of[ex,ex+130]){for(let j=0;j<6;j++)ctx.fillRect(x-(j%2)*3,ey-38*(j+1),22+(j%2)*6,37);ctx.fillRect(x-8,ey-10,38,10);}
+  ctx.beginPath();ctx.moveTo(ex-16,ey-226);ctx.quadraticCurveTo(ex+76,ey-318,ex+168,ey-226);ctx.lineTo(ex+140,ey-226);ctx.quadraticCurveTo(ex+76,ey-282,ex+12,ey-226);ctx.fill();
+  ctx.strokeStyle='#0a0b0c';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<7;i++){const x=ex-6+i*27,l=20+((i*37)%46);ctx.moveTo(x,ey-240-Math.sin(i/6*PI)*30);ctx.quadraticCurveTo(x+5,ey-226,x+Math.sin(T+i)*3,ey-240-Math.sin(i/6*PI)*30+l);}ctx.stroke();
 }
 function drawCairns(){
   ctx.fillStyle=INK;
@@ -22,7 +24,7 @@ function drawCairns(){
 }
 function drawWorld(cx,cy){
   const vis=(x,w)=>x+w>cx-60&&x<cx+W+60;
-  ctx.fillStyle=ctx.strokeStyle='#1d1d1b';
+  ctx.fillStyle=ctx.strokeStyle='#121518';
   for(const t of L.trees)if(vis(t.x-200,400))tree(ctx,rng(t.s),t.x,t.b,t.w,-1200,.12,.4);
   ctx.strokeStyle=ctx.fillStyle='#0b0b0a';ctx.lineCap='round';
   for(const v of L.vines){if(!vis(v.x-40,80))continue;const tx=v.x+Math.sin(T*.8+v.ph)*6,ty=cy-60+v.len*.6;
@@ -32,7 +34,10 @@ function drawWorld(cx,cy){
   drawLayerObjs('back',cx,cy);
   ctx.fillStyle=INK;
   for(const s of L.statics)if(vis(s.x,s.w))ctx.fillRect(s.x,s.y,s.w,s.h);
-  ctx.beginPath();for(const b of L.blades){if(b.x<cx-20||b.x>cx+W+20)continue;ctx.moveTo(b.x,b.y+1);ctx.lineTo(b.x+b.l+Math.sin(T*1.6+b.x*.05)*1.2,b.y-b.h);ctx.lineTo(b.x+3,b.y+1);}ctx.fill();
+  ctx.fillStyle='#14171a';ctx.beginPath(); // stones asleep in the earth
+  for(const q of L.strata)if(q.x>cx-50&&q.x<cx+W+50){ctx.moveTo(q.x+q.w/2,q.y);ctx.ellipse(q.x,q.y,q.w/2,q.h/2,q.a,0,TAU);}ctx.fill();
+  ctx.fillStyle=INK;
+  ctx.beginPath();for(const b of L.blades){if(b.x<cx-20||b.x>cx+W+20)continue;ctx.moveTo(b.x,b.y+1);ctx.lineTo(b.x+b.l+Math.sin(T*1.6+b.x*.05)*1.2+bend(b.x,b.y),b.y-b.h);ctx.lineTo(b.x+3,b.y+1);}ctx.fill();
   drawCairns();
   drawLayerObjs('main',cx,cy);
   if(!LN.held&&!P.noLantern&&!(P.dead&&drop.on))drawLanternBody(LN.x,LN.y);
@@ -42,12 +47,33 @@ function drawWorld(cx,cy){
   drawLayerObjs('front',cx,cy);
   drawParts(['bit','puff']);
 }
+// grass leans away from passing feet
+const bend=(x,y)=>{const d=x-(P.x+P.w/2);return Math.abs(d)<34&&Math.abs(y-P.y-P.h)<12?(d<0?-1:1)*(34-Math.abs(d))*.2:0;};
+// little mushrooms that wake as you pass
+function drawFlora(cx){
+  for(const f of L.flora){if(f.x<cx-20||f.x>cx+W+20)continue;
+    const nr=Math.abs(P.x+10-f.x)<90&&Math.abs(P.y+P.h-f.y)<120;f.k=lerp(f.k,nr?1:0,.05);
+    const k=.3+.14*Math.sin(T*1.6+f.s)+.55*f.k;
+    for(let i=0;i<f.n;i++){const x=f.x+(i-(f.n-1)/2)*9,h=f.h*(i===1?1:.68);
+      ctx.strokeStyle=`rgba(120,150,150,${.5*k})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,f.y);ctx.lineTo(x,f.y-h);ctx.stroke();
+      ctx.fillStyle=`rgba(140,226,224,${k})`;ctx.beginPath();ctx.ellipse(x,f.y-h,4.6,3.6,0,PI,0);ctx.fill();}
+    if(f.k>.05||f.n>2){ctx.globalCompositeOperation='lighter';glowAt(SPR.cold,f.x,f.y-f.h,26+16*f.k,.3*k);ctx.globalCompositeOperation='source-over';}}
+}
+// flames on the cairns you have reached, and light pouring from the door at the end
+function drawFlames(cx){
+  const fire=(x,y,s,a=1)=>{for(let i=0;i<3;i++){const q=Math.sin(T*(11+i*4)+x+i)*1.6;ctx.fillStyle=['rgba(255,120,50,.65)','rgba(255,190,90,.85)','rgba(255,244,210,.95)'][i];ctx.globalAlpha=a;const w=s*(1-i*.27),h=s*2.3*(1-i*.24)+q;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.quadraticCurveTo(x-w*.62,y-h*.45,x+q*.5,y-h);ctx.quadraticCurveTo(x+w*.62,y-h*.45,x+w/2,y);ctx.fill();}ctx.globalAlpha=1;};
+  for(let i=1;i<=cpI&&i<L.cps.length;i++){const c=L.cps[i];if(c.x>cx-40&&c.x<cx+W+40){fire(c.x-10,c.y-24,10);if(Math.random()<.05)addPart({x:c.x-10,y:c.y-40,vx:rand(-10,10),vy:rand(-60,-30),s:rand(1,2),r:0,vr:0,life:rand(.5,1),max:1,g:0,k:'spark'});}}
+  const e=L.exit;if(e.kind!=='tree'&&e.x+500>cx&&e.x<cx+W){const x=e.x+222,n=.55+.45*clamp(1-(e.x-P.x)/900,0,1);
+    ctx.globalCompositeOperation='lighter';const g=ctx.createLinearGradient(0,e.y-250,0,e.y);g.addColorStop(0,`rgba(255,240,208,${.28*n})`);g.addColorStop(1,`rgba(255,226,170,${.62*n})`);ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x,e.y);ctx.lineTo(x,e.y-226);ctx.quadraticCurveTo(x+54,e.y-268,x+108,e.y-226);ctx.lineTo(x+108,e.y);ctx.fill();
+    const h=ctx.createLinearGradient(x,0,x-300,0);h.addColorStop(0,`rgba(255,232,186,${.34*n})`);h.addColorStop(1,'rgba(255,232,186,0)');ctx.fillStyle=h;ctx.beginPath();ctx.moveTo(x,e.y-200);ctx.lineTo(x,e.y);ctx.lineTo(x-300,e.y);ctx.fill();ctx.globalCompositeOperation='source-over';
+    if(Math.random()<.3)addPart({x:x+rand(0,108),y:e.y-rand(0,40),vx:rand(-50,10),vy:rand(-40,-10),s:rand(1,2),r:0,vr:0,life:rand(1,2.4),max:2.4,g:0,k:'mote'});}
+}
 // after the darkness and the grade: things that glow, glyphs, hints
 // warm (or cold) light catching the top edges of the ground it touches
 function drawRim(cx){
   ctx.globalCompositeOperation='lighter';
   for(const l of L.lights){
-    const col=l.col==='cold'?'170,200,255':l.col==='flare'?'255,130,80':'255,190,120',r=l.r*1.1;
+    const col=l.lantern?FLAMES[flameI()].col.join():l.col==='cold'?'170,200,255':l.col==='flare'?'255,130,80':'255,190,120',r=l.r*1.1;
     for(const s of L.sol){
       if(s.h<8||s.x>cx+W+40||s.x+s.w<cx-40)continue;
       const dy=s.y-l.y;if(dy<-r*.25||dy>r)continue;
@@ -85,7 +111,7 @@ function drawStartArrow(){
   ctx.font='italic 14px Georgia,serif';ctx.textAlign='left';ctx.fillStyle=`rgba(255,226,190,${a*.8})`;ctx.fillText('to the light',x+56,y+5);
 }
 function drawEmissive(cx,cy){
-  drawRim(cx);
+  drawRim(cx);drawFlora(cx);drawFlames(cx);
   for(const n of TORDER){const Ty=Types[n];if(!Ty.emit)continue;for(const o of L.objs[n])Ty.emit(o,L,cx,cy);}
   // reach of the lights (so you can plan where light lands)
   if(L.ch>0||L.i<0)for(const l of L.lights){if(!l.ring)continue;
@@ -100,4 +126,6 @@ function drawEmissive(cx,cy){
   drawPlayerEyes();
   drawParts(['spark','leaf','mote','drop']);
   drawPrompts();drawStartArrow();
+  if(CHAIN.show>0&&CHAIN.n>2&&state==='play'){const a=clamp(CHAIN.show*2,0,1),x=P.x+P.w/2,y=P.y-34-(1.2-CHAIN.show)*14,s=1+.35*clamp((CHAIN.show-1)*5,0,1);
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.textAlign='center';ctx.font=`italic ${16+Math.min(12,CHAIN.n*.4)}px Georgia,serif`;ctx.fillStyle=`rgba(255,222,150,${a})`;ctx.fillText('×'+CHAIN.n,0,0);ctx.restore();}
 }

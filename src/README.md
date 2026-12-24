@@ -20,10 +20,11 @@ because the next build overwrites it.
 |---|---|
 | `core/` | constants (`config.js`: physics, light reach, chapters), math helpers, save data, the canvas |
 | `art/` | pre-rendered forest layers, glow sprites, wiring glyphs, the Heart-tree |
-| `audio/` | `engine.js` mixer + hall reverb + wind, `sfx.js` every sound effect, `music.js` generative score |
+| `audio/` | `engine.js` mixer + hall reverb + wind, `sfx.js` every sound effect, `music.js` the written tunes |
 | `engine/` | object registry, level builder, camera, particles, lights, player, lantern, world loop |
 | `objects/` | **one file per object type** (see below) |
-| `levels/` | `chapter1/2/3.js` level scripts, `prologue.js`, `index.js` (play order) |
+| `bosses/` | one file per boss, on top of `base.js` |
+| `levels/` | `chapter1/2/3.js` original levels, `new.js` 3.0 levels and boss arenas, `prologue.js`, `index.js` (play order) |
 | `render/` | world drawing, the wanderer, darkness / colour grade / film effects, HUD |
 | `ui/` | small canvas UI kit + title, level select, pause and level-complete screens |
 | `scenes/` | the opening prologue and the ending |
@@ -68,3 +69,18 @@ Give every level three `b.ember(x,y)` and at least one `b.cp(x)` resting place a
 - **Flares** (`engine/flare.js`): G / ✸ / swipe down. Only in levels with foes; refilled at resting places.
 - **Tips**: `maybeTip(key)` pauses the game once per save to teach something (`controls`, `foe`, `warden`).
 - **Save v3** stores progress by level id (its name) plus statistics; older saves are migrated on load.
+
+## Added in 3.0
+
+- **Going live**: `core/config.js` → `RELEASE`. `false` (now) starts new players on easy with every level open, for checking.
+  Set it to `true` and run `npm run sync` before publishing: new players start on medium and levels unlock one by one.
+- **48 levels**: 8 chapters of 5 levels and a boss. The play order is `PLAN` in `levels/index.js`.
+- **Difficulty**: easy / medium / hard / extreme. `guard` is how many blows are forgiven per life, `hp` how many hits a boss takes.
+- **Bosses** (`bosses/`): each opens up after its attack; land on it then. `base.js` handles the arena, health bar, music and stages.
+- **New objects**: `glim` (small lights to collect), `clash` (stones that strike sparks), `zip`, `cap` (bouncy mushroom),
+  `bat` / `spider`, `roller` (chasing boulder), `gust`, `raider` (enemy boats that throw).
+  Call `strike(x,y,power)` wherever two hard things meet: it makes the sparks and the sound.
+- **Ropes**: a level picks its closing rope task with `rope:`; ropes fray from chapter V on.
+- **Music** (`audio/music.js`): every chapter, chase and boss has its own tune in `MOODS`; the notation is explained at the top.
+- **Wardrobe**: flames and scarves bought with glimmers (`FLAMES`, `SCARVES` in `config.js`).
+- **Speed**: never copy the game canvas (`cv`) back onto itself for an effect; it stalls phones. Draw effects from sprites.

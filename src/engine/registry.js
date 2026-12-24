@@ -9,7 +9,7 @@
      reset(o, L, cpX)     when the player respawns at checkpoint x = cpX
      update(o, dt, L)     every physics tick (1/120 s), in manifest order
      solid(o, L)          -> rect or null : collides with player, crates and lantern
-     hazard(o, L)         -> true if it is killing the player right now
+     hazard(o, L)         -> true if it is hurting the player right now (lethal:true = no guard helps)
      light(o, L)          -> {x,y,r,col,a,mech?} a light source (mech:false = only visual)
      draw(o, L, cx, cy)   world-space drawing before darkness; layer:'back'|'main'|'front'
      emit(o, L, cx, cy)   world-space drawing AFTER darkness (glowing parts, glyphs)

@@ -1,5 +1,5 @@
 /* ---------- engine/world.js : game state, level flow, the per-tick simulation ----------
-   states: boot → intro (prologue) → title ⇄ select / stats / help → play ⇄ paused / tip → clear → … → ending / soon */
+   states: boot → intro (prologue) → title ⇄ select / stats / help / wardrobe → play ⇄ paused / tip → clear → … → ending / soon */
 let state='boot',T=0,L=null,LI=0,cpI=0,fade=1,card=0,deaths=0,clearT=0,slowmo=0,saveT=0;
 
 function buildSolids(){
@@ -11,10 +11,10 @@ function resetObjects(cx){eachObj('reset',(T,o)=>T.reset(o,L,cx));}
 
 function respawn(){
   const c=L.cps[cpI];
-  Object.assign(P,{x:c.x,y:c.y-P.h,vx:0,vy:0,dead:false,on:false,face:1,gnd:null,rope:null,sq:0,pull:null,jb:0,act:0});
+  Object.assign(P,{x:c.x,y:c.y-P.h,vx:0,vy:0,dead:false,on:false,face:1,gnd:null,rope:null,zip:null,launch:false,inv:0,guard:DIFF.guard,fear:0,joy:0,sq:0,pull:null,jb:0,act:0});
   Object.assign(LN,{held:true,fly:0,hook:null,on:null,tgt:null});drop.on=false;
   FL.list.length=0;FL.n=Math.max(FL.n,DIFF.flares);
-  resetObjects(c.x);scarfReset();camSnap();
+  L.objs.shot.length=0;resetObjects(c.x);scarfReset();camSnap();
   L.sig={};L.sigN={};
   computeLights();buildSolids();
 }
@@ -28,8 +28,9 @@ function startLevel(i){
   Save.d.cur=i;Save.write();Music.set(CHAPTERS[L.ch].mood);
 }
 function toTitle(){loadLevel(0);state='title';UI.scr='';TIP=null;Music.set('title');}
-function openSelect(){state='select';UI.scr='select';UI.focus=Math.min(Save.d.cur,Save.d.unlocked);}
+function openSelect(){state='select';UI.scr='select';UI.page=Math.floor(CHAPTER_OF(Save.d.cur)/4);UI.focus=0;}
 function openStats(){state='stats';UI.scr='';}
+function openWardrobe(){state='wardrobe';UI.scr='';}
 function openHelp(){state='help';UI.scr='';}
 function openSoon(){state='soon';UI.scr='';P.auto=null;Music.set('title');}
 function pauseGame(){if(state==='play'&&!P.dead){state='paused';UI.scr='';for(const k in K)K[k]=0;gestClear();Save.write();}}
@@ -44,9 +45,14 @@ function maybeTip(k){
 }
 function closeTip(){if(state==='tip'&&TIP&&TIP.t>.45){TIP=null;state='play';sfx('uiOk');}}
 
+// the flame gutters but holds: one blow forgiven (easy and medium)
+function hurt(){
+  P.guard--;P.inv=1.5;P.fear=1;P.vy=-400;P.vx=-P.face*200;P.launch=true;P.on=false;P.zip=null;addShake(9);slowmo=.16;
+  sfx('hurt',P.x);haptic(60);flash(P.x+10,P.y+16,170,.9,.35,'flare');sparks(P.x+10,P.y+18,22,260);
+}
 function die(){
   if(P.dead||state!=='play')return;
-  P.dead=true;P.dT=0;P.rope=null;addShake(12);deaths++;Save.d.deaths++;slowmo=.45;sfx('die',P.x);
+  P.dead=true;P.dT=0;P.rope=null;addShake(12);deaths++;Save.d.deaths++;slowmo=.45;sfx('die',P.x);haptic([40,40,90]);P.zip=null;
   if(LN.held&&!P.noLantern){const hp=handPos();Object.assign(drop,{x:hp.x,y:hp.y,vx:P.vx*.4+rand(-60,60),vy:-260,on:true});}else drop.on=false;
   for(let i=0;i<34;i++)addPart({x:P.x+Math.random()*P.w,y:P.y+Math.random()*P.h,vx:rand(-210,210)+P.vx*.3,vy:-Math.random()*520-60,s:rand(2,7),r:Math.random()*6,vr:rand(-7,7),life:rand(1.6,2.6),max:2.4,c:'#050505',g:1,k:'bit'});
   if(LN.held)sparks(P.x+10,P.y+20,14,200);
@@ -55,6 +61,7 @@ function die(){
 // stars: one for reaching the light, one for all three embers, one for falling at most once
 function completeLevel(){
   sfx('chime');
+  haptic([20,30,20]);Music.fill&&Music.fill();
   const stars=1+(Save.count(LI)>=3?1:0)+(deaths<=1?1:0),prev=Save.bestOf(LI);
   L.stars=stars;L.newBest=!!prev&&L.time<prev.t-.05;L.prevStars=prev?(prev.s||1):0;
   Save.best(LI,deaths,L.time,stars);Save.stat('levels');
@@ -80,20 +87,23 @@ function simulate(dt){
 
   if(state==='play'&&!P.dead){
     if(P.y>1000)die();
-    eachObj('hazard',(Ty,o)=>{if(!P.dead&&Ty.hazard(o,L))die();});
+    eachObj('hazard',(Ty,o)=>{if(P.dead||(P.inv>0&&!Ty.lethal)||!Ty.hazard(o,L))return;if(P.guard>0&&!Ty.lethal)hurt();else die();});
     for(let i=cpI+1;i<L.cps.length;i++){const c=L.cps[i];
-      if(P.x>c.x&&P.on&&Math.abs(P.y+P.h-c.y)<4){cpI=i;sfx('rest',c.x);sparks(c.x-10,c.y-30,10,90);if(!LN.held&&!LN.tgt)lanternRecall();
+      if(P.x>c.x&&P.on&&Math.abs(P.y+P.h-c.y)<4){cpI=i;P.guard=DIFF.guard;P.joy=1;sfx('rest',c.x);sparks(c.x-10,c.y-30,18,150);flash(c.x-10,c.y-34,170,.8,.5,'warm');if(!LN.held&&!LN.tgt)lanternRecall();
         if(L.foes&&FL.n<DIFF.flares){FL.n=DIFF.flares;FL.flash=1;}}}
     if(L.i===0&&L.time>.7&&!Save.d.tips.controls)maybeTip('controls');
     if(!P.dead&&P.x>L.exit.x)completeLevel();
   }
   // the score turns grave while the Warden is close
   if(state==='play'||state==='tip'){
-    const near=L.objs.warden.some(w=>w.on&&w.fade>.25&&P.x-w.x<1250);
-    Music.set(near?'villain':CHAPTERS[L.ch].mood);
+    const near=L.objs.warden.some(w=>w.on&&w.fade>.25&&P.x-w.x<1250)||L.objs.roller.some(r=>r.st===1);
+    const bs=L.boss&&(L.boss.st==='intro'||L.boss.st==='fight');
+    Music.set(bs?'boss':near?'villain':CHAPTERS[L.ch].mood);
   }
   L.sig=L.sigN;L.sigN={};
-  updateParts(dt);updateAsh(dt);camUpdate(dt);
+  if(L.objs.shot.length>50)L.objs.shot=L.objs.shot.filter(s=>!s.gone);
+  CHAIN.t=Math.max(0,CHAIN.t-dt);CHAIN.show=Math.max(0,CHAIN.show-dt);
+  Sky.tick(dt);updateParts(dt);updateAsh(dt);camUpdate(dt);
   if(!P.dead&&state!=='intro'&&state!=='ending')fade=Math.max(0,fade-dt*1.8);
 }
 

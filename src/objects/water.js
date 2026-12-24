@@ -9,10 +9,10 @@ function splash(x,y,k=1){
 }
 defineObject('water',{
   make:(x0,x1,y=575)=>({x0,x1,y}),
-  layer:'front',
+  layer:'front',lethal:true,
   hazard(w){
     const cx=P.x+P.w/2;
-    if(cx>w.x0&&cx<w.x1&&P.y+P.h>w.y+10&&!P.rope){splash(cx,w.y,1.2);return true;}
+    if(cx>w.x0&&cx<w.x1&&P.y+P.h>w.y+10&&!P.rope&&!P.zip){splash(cx,w.y,1.2);return true;}
     return false;
   },
   draw(w,L,cx){

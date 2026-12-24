@@ -6,7 +6,7 @@ defineObject('crush',{
     const u=((L.ht/c.per+c.ph)%1+1)%1;let k;
     if(u<.45)k=0;else if(u<.53)k=((u-.45)/.08)**2;else if(u<.7)k=1;else k=1-(u-.7)/.3;
     c.b=lerp(c.y-260,c.y,k);c.tr=u>.34&&u<.45;
-    if(c.pu<.53&&u>=.53&&near(c.x)){sfx('thump',c.x);if(Math.abs(c.x-P.x)<300){addShake(4);sfx('stoneHit',c.x,.45);}dust(c.x+c.w/2,c.y,3);sparks(c.x+c.w/2,c.y-2,7,150);}
+    if(c.pu<.53&&u>=.53&&near(c.x)){sfx('thump',c.x);if(Math.abs(c.x-P.x)<300){addShake(4);sfx('stoneHit',c.x,.45);}dust(c.x+c.w/2,c.y,3);if(near(c.x,520)){flash(c.x+c.w/2,c.y-6,120,.7,.2);sparks(c.x+3,c.y-3,8,240);sparks(c.x+c.w-3,c.y-3,8,240);}}
     c.pu=u;
   },
   hazard:c=>{const r=crushRect(c);return ov(P,{x:r.x+3,y:r.y,w:r.w-6,h:r.h-2});},

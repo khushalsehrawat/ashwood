@@ -8,8 +8,8 @@ const lvId=li=>LEVELS[li]?LEVELS[li].id:String(li);
 const lvIndex=id=>LEVELS.findIndex(l=>l.id===id);
 const Save={
   d:{v:3,unlocked:0,cur:0,unlId:null,curId:null,embers:{},best:{},music:1,sfx:1,seenIntro:0,deaths:0,done:0,gfx:0,
-     diff:1,ctrl:0,tips:{},soon:0,
-     stats:{time:0,jumps:0,flares:0,repel:0,ropes:0,boats:0,levels:0,rocks:0,sessions:0,firstDay:0,lastDay:0,streak:0,bestStreak:0}},
+     diff:RELEASE?1:0,ctrl:0,tips:{},soon:0,glim:0,flame:0,scarf:0,own:{},hap:1,gift:0,bosses:{},easyOnce:0,
+     stats:{time:0,jumps:0,flares:0,repel:0,ropes:0,boats:0,levels:0,rocks:0,sessions:0,firstDay:0,lastDay:0,streak:0,bestStreak:0,bosses:0,chain:0,glims:0}},
   load(){
     try{
       const s=JSON.parse(localStorage.getItem('ashwood.save')||'null');
@@ -24,18 +24,22 @@ const Save={
         if(old>0){const m=old>=6?old+6:old;this.d.unlId=this.d.curId=OLD_ORDER[Math.min(m,17)];this.d.seenIntro=1;}
       }
     }catch(e){}
-    DIFF=DIFFS[clamp(this.d.diff|0,0,2)];
+    if(!RELEASE&&!this.d.easyOnce){this.d.easyOnce=1;this.d.diff=0;} // the testing build begins on easy
+    DIFF=DIFFS[clamp(this.d.diff|0,0,DIFFS.length-1)];
   },
+  gift:0,
+  open(){return RELEASE?this.d.unlocked:LEVELS.length-1;}, // the last level that may be played
   // called once the level list exists: turn stored ids back into positions
   resolve(){
     const u=this.d.unlId!=null?lvIndex(this.d.unlId):-1,c=this.d.curId!=null?lvIndex(this.d.curId):-1;
     if(u>=0)this.d.unlocked=u;if(c>=0)this.d.cur=c;
-    if(this.d.done){const hx=LEVELS.findIndex(l=>l.ending);if(hx>=0)this.d.unlocked=Math.max(this.d.unlocked,Math.min(hx+1,LEVELS.length-1));}
+    if(this.d.done){const hx=lvIndex('the heart-tree');if(hx>=0)this.d.unlocked=Math.max(this.d.unlocked,Math.min(hx+1,LEVELS.length-1));}
     this.d.unlocked=clamp(this.d.unlocked|0,0,LEVELS.length-1);this.d.cur=clamp(this.d.cur|0,0,LEVELS.length-1);
     // a new day of play keeps the streak alive
     const day=Math.floor(Date.now()/864e5),st=this.d.stats;
     if(!st.firstDay)st.firstDay=day;
-    if(st.lastDay!==day){st.streak=st.lastDay===day-1?st.streak+1:1;st.lastDay=day;st.sessions++;}
+    if(st.lastDay!==day){st.streak=st.lastDay===day-1?st.streak+1:1;st.lastDay=day;st.sessions++;
+      this.gift=20+10*Math.min(8,st.streak);this.d.glim+=this.gift;} // a small gift for coming back
     st.bestStreak=Math.max(st.bestStreak,st.streak);
     this.write();
   },

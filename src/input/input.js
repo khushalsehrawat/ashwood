@@ -5,7 +5,7 @@
                  press and hold still = H (pull crates, throw levers) · slide sideways also walks */
 const KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump',
   KeyH:'act',KeyE:'act',ArrowDown:'act',KeyS:'act',KeyF:'lamp',KeyC:'lamp',KeyQ:'lamp',ShiftLeft:'lamp',ShiftRight:'lamp',KeyG:'flare',KeyX:'flare'};
-const MENU=()=>state==='title'||state==='select'||state==='paused'||state==='stats'||state==='help'||state==='soon'||(state==='clear'&&clearT>1.4);
+const MENU=()=>state==='title'||state==='select'||state==='paused'||state==='stats'||state==='help'||state==='wardrobe'||state==='soon'||(state==='clear'&&clearT>1.4);
 
 function press(k){
   if(k==='lamp'){if(state==='play'&&!P.dead&&!P.noLantern){if(LN.held)lanternPlace();else lanternTake();}return;}
@@ -14,7 +14,7 @@ function press(k){
 }
 function bootGo(){audioWake();if(!Save.d.seenIntro)Prologue.start();else toTitle();}
 function goBack(){
-  if(state==='select'||state==='stats'||state==='help'||state==='soon')toTitle();
+  if(state==='select'||state==='stats'||state==='help'||state==='wardrobe'||state==='soon')toTitle();
   else if(state==='paused')resumeGame();
   else if(state==='clear'&&clearT>1.4)openSelect();
 }
@@ -25,7 +25,7 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyM'){const on=!(Save.d.sfx||Save.d.music);setSfx(on);setMusic(on);return;}
   if(state==='boot'){bootGo();return;}
   if(state==='intro'){Prologue.skip();return;}
-  if(state==='ending'){if(Ending.done)toTitle();return;}
+  if(state==='ending'){if(Ending.done)openSoon();return;}
   if(state==='tip'){if(!e.repeat)closeTip();return;}
   if(MENU()){
     UI.mouse=false;
@@ -47,7 +47,7 @@ cv.addEventListener('pointerdown',e=>{
   audioWake();cv.focus();
   if(state==='boot'){bootGo();return;}
   if(state==='intro'){Prologue.skip();return;}
-  if(state==='ending'){if(Ending.done)toTitle();return;}
+  if(state==='ending'){if(Ending.done)openSoon();return;}
   if(state==='tip'){closeTip();return;}
   if(MENU()){const p=toCanvas(e),i=uiHit(p.x,p.y);if(i>=0)uiActivate(i);}
 });
@@ -114,8 +114,8 @@ const capApp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugin
 if(capApp)capApp.addListener('backButton',()=>{
   if(state==='play')pauseGame();
   else if(state==='tip')closeTip();
-  else if(state==='paused'||state==='select'||state==='clear'||state==='stats'||state==='help'||state==='soon')goBack();
+  else if(state==='paused'||state==='select'||state==='clear'||state==='stats'||state==='help'||state==='wardrobe'||state==='soon')goBack();
   else if(state==='intro')Prologue.skip();
-  else if(state==='ending'){if(Ending.done)toTitle();}
+  else if(state==='ending'){if(Ending.done)openSoon();}
   else if(state==='title'||state==='boot')capApp.exitApp();
 });

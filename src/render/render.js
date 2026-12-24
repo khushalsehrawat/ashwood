@@ -12,11 +12,13 @@ function render(){
   ctx.save();ctx.translate(-cx,-cy);drawWorld(cx,cy);ctx.restore();
   drawDarkness(cx,cy);
   drawGrade();
+  drawLit(cx,cy);
   ctx.save();ctx.translate(-cx,-cy);drawEmissive(cx,cy);ctx.restore();
   drawGlows(cx,cy);
   puffs(frontPuffs,cx,cy);
   {const ox=-(((cx*1.3)%LW)+LW)%LW,oy=-120-(cy-54)*.3;ctx.drawImage(fg,ox,oy);ctx.drawImage(fg,ox+LW,oy);}
-  drawAsh();
+  drawAsh();Sky.front();
+  drawBloom(cx,cy);
   drawFilm();
   drawBars(state==='intro'||state==='ending'?62:0);
   if(state==='intro')Prologue.draw(true);
@@ -28,6 +30,7 @@ function render(){
     case'select':drawSelect();break;
     case'stats':drawStats();break;
     case'help':drawHelp();break;
+    case'wardrobe':drawWardrobe();break;
     case'soon':drawSoon();break;
     case'play':drawHUD();drawCard();drawGestures();break;
     case'tip':drawHUD();drawTip();break;
