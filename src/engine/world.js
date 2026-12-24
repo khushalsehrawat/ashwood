@@ -82,7 +82,7 @@ function calmTick(){
 }
 function simulate(dt){
   if(!L)return;
-  L.t+=dt;L.ht+=dt*DIFF.haz;card=Math.max(0,card-dt);
+  L.t+=dt;L.ht+=dt*DIFF.haz;card=Math.max(0,card-dt*(L.boss&&L.boss.st!=='wait'?6:1)); // the level title hurries off when a boss wakes
   if(state==='play'&&!P.dead){L.time+=dt;Save.d.stats.time+=dt;saveT+=dt;if(saveT>12){saveT=0;Save.write();}}
   shadeNear=0;
   computeLights();
