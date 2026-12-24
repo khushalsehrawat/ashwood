@@ -1,6 +1,7 @@
 /* ---------- core/config.js : constants shared by every module ---------- */
 const W=1280,H=720,STEP=1/120,G=2200,LW=2400,PI=Math.PI,TAU=PI*2;
 const VERSION='3.0';
+const POLICY_URL='https://khushalsehrawat.github.io/ashwood/privacy-policy.html'; // docs/privacy-policy.html, served by GitHub Pages
 
 /* RELEASE switch.
      false  testing build: starts on easy and every level is open, so the whole game can be checked

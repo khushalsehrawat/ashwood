@@ -48,6 +48,7 @@ canvas{display:block;outline:none}
 /* ---------- core/config.js : constants shared by every module ---------- */
 const W=1280,H=720,STEP=1/120,G=2200,LW=2400,PI=Math.PI,TAU=PI*2;
 const VERSION='3.0';
+const POLICY_URL='https://khushalsehrawat.github.io/ashwood/privacy-policy.html'; // docs/privacy-policy.html, served by GitHub Pages
 
 /* RELEASE switch.
      false  testing build: starts on easy and every level is open, so the whole game can be checked
@@ -3906,6 +3907,8 @@ function drawTitle(){
   const st=Save.d.stats;ctx.fillText(`v${VERSION}${RELEASE?'':' test'}   ·   ${st.streak>1?`day streak ${st.streak}   ·   `:''}${fmtLong(st.time)} in the wood`,34,H-28);
 }
 function setDiff(i){Save.d.diff=i;DIFF=DIFFS[i];Save.write();Track.difficulty();}
+// Google Play wants the policy reachable from inside the game. In the app, Capacitor hands an outside address to the phone's browser.
+function openPolicy(){if(window.Capacitor)location.href=POLICY_URL;else window.open(POLICY_URL,'_blank','noopener');}
 // asked once, before any play data leaves the phone, where the law wants a clear yes
 function drawAsk(){
   uiFrame('ask');ctx.fillStyle='rgba(4,5,8,.8)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';
@@ -3913,6 +3916,7 @@ function drawAsk(){
   ctx.font='italic 18px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.75)';
   ['Ashwood can send play data to its maker through Google Firebase:','which levels you play, where you fall, your kind of phone and your country.','It never asks for your name. You can change this at any time under statistics.'].forEach((l,i)=>ctx.fillText(l,W/2,280+i*30));
   textButton('yes, share play data',W/2-170,430,{cb:()=>Track.choose(true)});textButton('no, thank you',W/2+170,430,{cb:()=>Track.choose(false)});
+  textButton('privacy policy',W/2,500,{cb:openPolicy,font:'italic 17px Georgia,serif'});
 }
 
 /* ---------- wardrobe: flames and scarves for glimmers ---------- */
@@ -4026,6 +4030,7 @@ function drawStats(){
   ctx.textAlign='center';ctx.font='italic 14px Georgia,serif';ctx.fillStyle='rgba(255,214,160,.7)';
   ctx.fillText(`${ms.filter(m=>m[2]).length} of ${ms.length} milestones`,W/2,555);
   textButton('‹  back',90,H-26,{cb:toTitle,font:'italic 19px Georgia,serif'});
+  textButton('privacy policy',290,H-26,{cb:openPolicy,font:'italic 17px Georgia,serif'});
   if(Track.plug)textButton(`share play data  ${Track.allowed()?'on':'off'}`,W-150,H-26,{cb:()=>Track.choose(!Track.allowed()),font:'italic 17px Georgia,serif'});
   if(Ads.privacy)textButton('ad privacy',W-150,H-72,{cb:()=>calm(Ads.plug.showPrivacyOptionsForm()),font:'italic 17px Georgia,serif'});
   textButton('play',W/2,H-40,{cb:()=>startLevel(continueIndex())});
