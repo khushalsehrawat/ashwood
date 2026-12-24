@@ -5,7 +5,7 @@ const VERSION='3.0';
 /* RELEASE switch.
      false  testing build: starts on easy and every level is open, so the whole game can be checked
      true   store build:   starts on medium and levels open one by one                              */
-const RELEASE=false;
+const RELEASE=true;
 
 /* Ads. Everything is off until `on` is true AND the AdMob plugin is installed (see src/README.md → Ads).
    Keep `test` true while building: it shows Google's test ads. Clicking your own real ads can get an account banned. */
