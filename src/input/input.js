@@ -14,6 +14,7 @@ function press(k){
 }
 function bootGo(){audioWake();if(!Save.d.seenIntro)Prologue.start();else toTitle();}
 function goBack(){
+  if(Ads.busy)return;
   if(state==='select'||state==='stats'||state==='help'||state==='wardrobe'||state==='soon')toTitle();
   else if(state==='paused')resumeGame();
   else if(state==='clear'&&clearT>1.4)openSelect();

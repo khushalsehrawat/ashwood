@@ -54,6 +54,16 @@ const VERSION='3.0';
      true   store build:   starts on medium and levels open one by one                              */
 const RELEASE=false;
 
+/* Ads. Everything is off until `on` is true AND the AdMob plugin is installed (see src/README.md → Ads).
+   Keep `test` true while building: it shows Google's test ads. Clicking your own real ads can get an account banned. */
+const ADS={
+  on:false,test:true,
+  rewarded:'',between:'',            // your AdMob ad unit ids ("rewarded" and "interstitial"), used when test is false
+  everyLevels:3,gapSeconds:180,      // an ad between levels: at most every 3 levels and 3 minutes apart
+  gift:60,giftsPerDay:5,             // glimmers for an ad in the wardrobe
+  skipAfterFalls:5                   // offer to skip to the next resting place after this many falls
+};
+
 // Player movement feel. Jump apex ≈ jump²/(2G) ≈ 118 px, flat jump ≈ 160 px.
 const PHYS={run:250,push:150,pull:105,accG:14,accA:5,jump:720,cut:280,fall:1400,coyote:.1,buffer:.13};
 
@@ -130,7 +140,7 @@ const lvId=li=>LEVELS[li]?LEVELS[li].id:String(li);
 const lvIndex=id=>LEVELS.findIndex(l=>l.id===id);
 const Save={
   d:{v:3,unlocked:0,cur:0,unlId:null,curId:null,embers:{},best:{},music:1,sfx:1,seenIntro:0,deaths:0,done:0,gfx:0,
-     diff:RELEASE?1:0,ctrl:0,tips:{},soon:0,glim:0,flame:0,scarf:0,own:{},hap:1,gift:0,bosses:{},easyOnce:0,
+     diff:RELEASE?1:0,ctrl:0,tips:{},soon:0,glim:0,flame:0,scarf:0,own:{},hap:1,gift:0,bosses:{},easyOnce:0,share:null,adDay:0,adN:0,
      stats:{time:0,jumps:0,flares:0,repel:0,ropes:0,boats:0,levels:0,rocks:0,sessions:0,firstDay:0,lastDay:0,streak:0,bestStreak:0,bosses:0,chain:0,glims:0}},
   load(){
     try{
@@ -1134,7 +1144,7 @@ function resetObjects(cx){eachObj('reset',(T,o)=>T.reset(o,L,cx));}
 
 function respawn(){
   const c=L.cps[cpI];
-  Object.assign(P,{x:c.x,y:c.y-P.h,vx:0,vy:0,dead:false,on:false,face:1,gnd:null,rope:null,zip:null,launch:false,inv:0,guard:DIFF.guard,fear:0,joy:0,sq:0,pull:null,jb:0,act:0});
+  Object.assign(P,{x:c.x,y:c.y-P.h,vx:0,vy:0,dead:false,on:false,face:1,gnd:null,rope:null,zip:null,launch:false,inv:0,guard:DIFF.guard,fear:0,joy:0,sq:0,pull:null,jb:0,act:0,calm:true});
   Object.assign(LN,{held:true,fly:0,hook:null,on:null,tgt:null});drop.on=false;
   FL.list.length=0;FL.n=Math.max(FL.n,DIFF.flares);
   L.objs.shot.length=0;resetObjects(c.x);scarfReset();camSnap();
@@ -1148,10 +1158,11 @@ function loadLevel(i){
 }
 function startLevel(i){
   loadLevel(i);state='play';deaths=0;UI.scr='';TIP=null;
-  Save.d.cur=i;Save.write();Music.set(CHAPTERS[L.ch].mood);
+  Save.d.cur=i;Save.write();Music.set(CHAPTERS[L.ch].mood);Track.level('level_start');
 }
-function toTitle(){loadLevel(0);state='title';UI.scr='';TIP=null;Music.set('title');}
-function openSelect(){state='select';UI.scr='select';UI.page=Math.floor(CHAPTER_OF(Save.d.cur)/4);UI.focus=0;}
+function leaveLevel(){if(state==='paused')Track.level('level_quit',{spot:Track.spot(),falls:deaths});}
+function toTitle(){leaveLevel();loadLevel(0);state='title';UI.scr='';TIP=null;Music.set('title');}
+function openSelect(){leaveLevel();state='select';UI.scr='select';UI.page=Math.floor(CHAPTER_OF(Save.d.cur)/4);UI.focus=0;}
 function openStats(){state='stats';UI.scr='';}
 function openWardrobe(){state='wardrobe';UI.scr='';}
 function openHelp(){state='help';UI.scr='';}
@@ -1175,7 +1186,7 @@ function hurt(){
 }
 function die(){
   if(P.dead||state!=='play')return;
-  P.dead=true;P.dT=0;P.rope=null;addShake(12);deaths++;Save.d.deaths++;slowmo=.45;sfx('die',P.x);haptic([40,40,90]);P.zip=null;
+  P.dead=true;P.dT=0;P.rope=null;addShake(12);deaths++;Save.d.deaths++;slowmo=.45;sfx('die',P.x);Track.level('level_fall',{spot:Track.spot(),falls:deaths});haptic([40,40,90]);P.zip=null;
   if(LN.held&&!P.noLantern){const hp=handPos();Object.assign(drop,{x:hp.x,y:hp.y,vx:P.vx*.4+rand(-60,60),vy:-260,on:true});}else drop.on=false;
   for(let i=0;i<34;i++)addPart({x:P.x+Math.random()*P.w,y:P.y+Math.random()*P.h,vx:rand(-210,210)+P.vx*.3,vy:-Math.random()*520-60,s:rand(2,7),r:Math.random()*6,vr:rand(-7,7),life:rand(1.6,2.6),max:2.4,c:'#050505',g:1,k:'bit'});
   if(LN.held)sparks(P.x+10,P.y+20,14,200);
@@ -1187,14 +1198,21 @@ function completeLevel(){
   haptic([20,30,20]);Music.fill&&Music.fill();
   const stars=1+(Save.count(LI)>=3?1:0)+(deaths<=1?1:0),prev=Save.bestOf(LI);
   L.stars=stars;L.newBest=!!prev&&L.time<prev.t-.05;L.prevStars=prev?(prev.s||1):0;
-  Save.best(LI,deaths,L.time,stars);Save.stat('levels');
+  Save.best(LI,deaths,L.time,stars);Save.stat('levels');Ads.levelDone();
+  Track.level('level_complete',{falls:deaths,seconds:Math.round(L.time),stars});
   Save.d.unlocked=Math.max(Save.d.unlocked,Math.min(LI+1,LEVELS.length-1));
-  if(L.def.ending){Save.d.cur=Math.min(LI+1,LEVELS.length-1);Save.write();Ending.start();return;}
+  if(L.def.ending){Track.ev('game_complete',{difficulty:DIFF.key,falls:Save.d.deaths,minutes:Math.round(Save.d.stats.time/60)});Save.d.cur=Math.min(LI+1,LEVELS.length-1);Save.write();Ending.start();return;}
   if(LI===LEVELS.length-1)Save.d.soon=1;else Save.d.cur=LI+1;
   Save.write();
   state='clear';clearT=0;P.auto=1;P.autoSpd=120;UI.scr='';
 }
 
+// a resting place is truly restful: foes hold still until the player makes the first move
+const FOES=new Set(['crawl','shade','bat','spider','warden','roller','raider','shot']);
+function calmTick(){
+  if(state==='play'&&!(K.left||K.right||K.jump||K.act||GK.left||GK.right||GK.jump||GK.act||P.jb>0||P.act>0||!LN.held||FL.list.length))return;
+  if(state!=='paused'&&state!=='tip'){P.calm=false;if(state==='play')P.inv=Math.max(P.inv,.8);}
+}
 function simulate(dt){
   if(!L)return;
   L.t+=dt;L.ht+=dt*DIFF.haz;card=Math.max(0,card-dt);
@@ -1202,7 +1220,8 @@ function simulate(dt){
   shadeNear=0;
   computeLights();
   buildSolids();
-  for(const n of TORDER){const Ty=Types[n];if(Ty.update)for(const o of L.objs[n])Ty.update(o,dt,L);}
+  if(P.calm)calmTick();
+  for(const n of TORDER){const Ty=Types[n];if(Ty.update&&!(P.calm&&FOES.has(n)))for(const o of L.objs[n])Ty.update(o,dt,L);}
   buildSolids();
   playerUpdate(dt);
   lanternUpdate(dt);
@@ -1239,6 +1258,101 @@ function tick(dt){
   if(state==='clear')clearT+=dt;
   simulate(dt);
 }
+
+/* ===== services/analytics.js ===== */
+/* ---------- services/analytics.js : anonymous play data for the Firebase dashboard ----------
+   Track.ev(name, params) sends one event. It does nothing in a browser or when the player said no,
+   and Firebase itself keeps events until the phone is online, so the game never waits for it.
+   Nothing is collected before Track.start() allows it (see AndroidManifest.xml). In Europe the player
+   is asked first; everywhere there is a switch on the statistics screen.
+   Events: level_start · level_fall · level_quit · level_complete · boss_defeated · game_complete ·
+           wardrobe_buy · ad_shown                                                                  */
+const nativePlugin=n=>(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins[n])||null;
+const calm=p=>{if(p&&p.catch)p.catch(()=>{});}; // a failed call must never disturb the game
+const ASK_FIRST=(()=>{try{return/^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe)|Asia\/(Nicosia|Famagusta))/.test(Intl.DateTimeFormat().resolvedOptions().timeZone);}catch(e){return true;}})();
+const Track={
+  plug:nativePlugin('FirebaseAnalytics'),
+  allowed(){return Save.d.share===1||(Save.d.share==null&&!ASK_FIRST);},
+  needAsk(){return !!this.plug&&Save.d.share==null&&ASK_FIRST;},
+  start(){
+    if(!this.plug)return;
+    const on=this.allowed();calm(this.plug.setEnabled({enabled:on}));
+    if(on){calm(this.plug.setUserProperty({key:'build',value:RELEASE?'live':'test'}));this.difficulty();}
+  },
+  choose(on){Save.d.share=on?1:0;Save.write();this.start();},
+  difficulty(){if(this.plug&&this.allowed())calm(this.plug.setUserProperty({key:'difficulty',value:DIFF.key}));},
+  ev(name,params={}){if(this.plug&&this.allowed())calm(this.plug.logEvent({name,params}));},
+  // an event about the level being played
+  level(name,more){if(LI>=0&&L)this.ev(name,Object.assign({level:LI+1,level_name:LEVELS[LI].id,chapter:L.ch+1,difficulty:DIFF.key},more));},
+  spot(){return clamp(Math.round(P.x/L.exit.x*100),0,100);} // how far along the path, in %
+};
+
+/* ===== services/ads.js ===== */
+/* ---------- services/ads.js : the ad spots (switched off in core/config.js → ADS) ----------
+   Rewarded, always the player's choice:   double the glimmers of a level · glimmers in the wardrobe ·
+                                           skip to the next resting place after many falls
+   Between levels:                         after every few levels, never before a guardian, never during play
+   While ADS.on is false, or without the AdMob plugin, or offline, every spot is simply absent.
+   How to switch on: src/README.md → "Ads".                                                          */
+const AD_TEST={rewarded:'ca-app-pub-3940256099942544/5224354917',between:'ca-app-pub-3940256099942544/1033173712'}; // Google's public test ads
+const AD_API={
+  rewarded:{prepare:'prepareRewardVideoAd',show:'showRewardVideoAd',ev:'onRewardedVideoAd'},
+  between:{prepare:'prepareInterstitial',show:'showInterstitial',ev:'interstitialAd'}
+};
+const Ads={
+  plug:nativePlugin('AdMob'),loaded:{rewarded:false,between:false},wait:{rewarded:60,between:60},
+  busy:false,since:0,last:-1e9,privacy:false,end:null,got:false,
+  async start(){
+    if(!ADS.on||!this.plug)return;
+    const p=this.plug;
+    try{
+      for(const kind in AD_API){const e=AD_API[kind].ev;
+        await p.addListener(e+'Dismissed',()=>this.finish(kind));
+        await p.addListener(e+'FailedToShow',()=>this.finish(kind));}
+      await p.addListener('onRewardedVideoAdReward',()=>{this.got=true;});
+      let c=await p.requestConsentInfo(); // Google's consent message, where the law asks for one
+      if(!c.canRequestAds&&c.isConsentFormAvailable&&c.status==='REQUIRED')c=await p.showConsentForm();
+      this.privacy=c.privacyOptionsRequirementStatus==='REQUIRED';
+      if(!c.canRequestAds)return;
+      await p.initialize({maxAdContentRating:'General'});
+      this.load('rewarded');this.load('between');
+    }catch(e){}
+  },
+  id(kind){return ADS.test?AD_TEST[kind]:ADS[kind];},
+  async load(kind){
+    if(!this.id(kind))return;
+    try{await this.plug[AD_API[kind].prepare]({adId:this.id(kind),isTesting:ADS.test,immersiveMode:true});this.loaded[kind]=true;this.wait[kind]=60;}
+    catch(e){setTimeout(()=>this.load(kind),this.wait[kind]*1000);this.wait[kind]=Math.min(900,this.wait[kind]*2);} // offline: try again later
+  },
+  ready(kind){return ADS.on&&this.loaded[kind]&&!this.busy;},
+  // shows an ad; then(rewarded) runs exactly once, whatever happens
+  show(kind,spot,then){
+    if(!this.ready(kind)){then(false);return;}
+    this.busy=true;this.got=false;this.end=then;this.loaded[kind]=false;if(AU.ctx)AU.ctx.suspend();
+    Track.ev('ad_shown',{kind,spot});
+    this.guard=setTimeout(()=>this.finish(kind),120000);
+    this.plug[AD_API[kind].show]().catch(()=>this.finish(kind));
+  },
+  finish(kind){
+    if(!this.busy)return;
+    clearTimeout(this.guard);this.busy=false;this.last=performance.now();if(AU.ctx&&!document.hidden)AU.ctx.resume();
+    const then=this.end;this.end=null;this.load(kind);if(then)then(this.got);
+  },
+
+  /* the spots */
+  levelDone(){this.since++;},
+  onward(i,go){ // between levels
+    const quiet=this.since<ADS.everyLevels||performance.now()-this.last<ADS.gapSeconds*1000||LEVELS[i].bossLevel;
+    if(quiet||!this.ready('between')){go();return;}
+    this.since=0;this.show('between','levels',go);
+  },
+  canDouble(){return this.ready('rewarded')&&L.glim>0&&!L.doubled;},
+  double(){this.show('rewarded','double',ok=>{if(!ok||L.doubled)return;L.doubled=L.glim;Save.d.glim+=L.doubled;Save.write();sfx('ember');});},
+  canGift(){const day=Math.floor(Date.now()/864e5);if(Save.d.adDay!==day){Save.d.adDay=day;Save.d.adN=0;}return this.ready('rewarded')&&Save.d.adN<ADS.giftsPerDay;},
+  gift(){this.show('rewarded','wardrobe',ok=>{if(!ok)return;Save.d.adN++;Save.d.glim+=ADS.gift;Save.write();sfx('ember');UI.yes=1;});},
+  canSkip(){return this.ready('rewarded')&&state==='paused'&&!L.boss&&deaths>=ADS.skipAfterFalls&&cpI<L.cps.length-1;},
+  skip(){const lv=L;this.show('rewarded','skip',ok=>{if(!ok||L!==lv||state!=='paused')return;cpI++;respawn();fade=1;state='play';});}
+};
 
 /* ===== objects/lamp.js ===== */
 /* ---------- objects/lamp.js : pale wisp-lamp, a cold light that is not yours ----------
@@ -2275,7 +2389,7 @@ defineObject('boss',{
     if(o.st==='dead'){
       if(Math.random()<dt*14){const x=o.x+rand(-60,60),y=(o.cy??o.y-50)+rand(-50,40);flash(x,y,150,.9,.25);sparks(x,y,14,300);}
       if(o.K.dying)o.K.dying(o,dt);
-      if(o.t>2.2){o.st='done';o.t=0;const cy=o.cy??o.y-50;spill(o.x,cy,34);flash(o.x,cy,420,1,.9,'warm');sparks(o.x,cy,60,480);addShake(14);sfx('victory');P.joy=4;Save.d.bosses[o.kind]=1;Save.stat('bosses');Save.write();}
+      if(o.t>2.2){o.st='done';o.t=0;const cy=o.cy??o.y-50;spill(o.x,cy,34);flash(o.x,cy,420,1,.9,'warm');sparks(o.x,cy,60,480);addShake(14);sfx('victory');P.joy=4;Save.d.bosses[o.kind]=1;Save.stat('bosses');Track.level('boss_defeated',{boss:o.kind,falls:deaths});Save.write();}
       return;}
     if(o.st!=='fight')return;
     if(P.dead)return;
@@ -2939,7 +3053,7 @@ const CH3=[
 {name:'the iron gates',ch:2,dark:.5,build:b=>{
   b.cp(60);b.g(-400,1800);b.crate(300);b.rock(560,380);b.rock(640,470);b.plate(700,560,100,'g0');b.gate(1100,300,560,'g0');
   b.cp(1150);b.crate(1300);b.lever(1720,560,'b');b.bridge(2200,560,400,'b');b.g(2200,4300);b.rock(2350,2230);
-  b.plate(2500,560,100,'g1');b.gate(2900,300,560,'g1');b.cp(2950);b.pend(3100,90,430,.85,2.3,0);b.pend(3300,90,430,.85,2.3,2);b.crawl(3560,3430,3680);b.exit(3700);
+  b.plate(2500,560,100,'g1');b.gate(2900,300,560,'g1');b.cp(2950);b.pend(3240,90,430,.6,2.3,0);b.pend(3380,90,430,.6,2.3,2);b.crawl(3400,3380,3470);b.exit(3700);
   b.lamp(1000,470,{post:true});b.shade(1500,280);b.ember(900,480);b.ember(2000,480);b.ember(3200,470);
 }},
 {name:'the night river',ch:2,dark:.55,build:b=>{
@@ -3699,7 +3813,7 @@ const UI={btns:[],focus:0,scr:'',t:0,mouse:false};
 function uiFrame(scr){if(UI.scr!==scr){UI.scr=scr;UI.focus=0;UI.t=0;}UI.btns=[];}
 function uiAdd(b){UI.btns.push(b);return UI.btns.length-1===UI.focus;}
 function uiHit(x,y){for(let i=UI.btns.length-1;i>=0;i--){const b=UI.btns[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return i;}return -1;}
-function uiActivate(i){const b=UI.btns[i];if(!b)return;UI.focus=i;if(b.dis){sfx('lampOff');return;}sfx('uiOk');b.cb();}
+function uiActivate(i){const b=UI.btns[i];if(!b||Ads.busy)return;UI.focus=i;if(b.dis){sfx('lampOff');return;}sfx('uiOk');b.cb();}
 function uiNav(dx,dy){
   const a=UI.btns[UI.focus];if(!a){UI.focus=0;return;}
   const ax=a.x+a.w/2,ay=a.y+a.h/2;let best=-1,bs=1e9;
@@ -3747,6 +3861,7 @@ const continueIndex=()=>clamp(Math.min(Save.d.cur,Save.open()),0,LEVELS.length-1
 
 /* ---------- home ---------- */
 function drawTitle(){
+  if(Track.needAsk()){drawAsk();return;}
   uiFrame('title');
   const a=clamp(UI.t*1.2,0,1),lt=k=>`rgba(238,238,228,${k*a})`;
   { // a dark hush behind the menu so the words always read
@@ -3790,14 +3905,22 @@ function drawTitle(){
   ctx.textAlign='left';ctx.fillStyle=lt(.4);
   const st=Save.d.stats;ctx.fillText(`v${VERSION}${RELEASE?'':' test'}   ·   ${st.streak>1?`day streak ${st.streak}   ·   `:''}${fmtLong(st.time)} in the wood`,34,H-28);
 }
-function setDiff(i){Save.d.diff=i;DIFF=DIFFS[i];Save.write();}
+function setDiff(i){Save.d.diff=i;DIFF=DIFFS[i];Save.write();Track.difficulty();}
+// asked once, before any play data leaves the phone, where the law wants a clear yes
+function drawAsk(){
+  uiFrame('ask');ctx.fillStyle='rgba(4,5,8,.8)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';
+  ctx.font='300 38px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.95)';ctx.fillText('may the wood learn from your steps?',W/2,220);
+  ctx.font='italic 18px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.75)';
+  ['Ashwood can send play data to its maker through Google Firebase:','which levels you play, where you fall, your kind of phone and your country.','It never asks for your name. You can change this at any time under statistics.'].forEach((l,i)=>ctx.fillText(l,W/2,280+i*30));
+  textButton('yes, share play data',W/2-170,430,{cb:()=>Track.choose(true)});textButton('no, thank you',W/2+170,430,{cb:()=>Track.choose(false)});
+}
 
 /* ---------- wardrobe: flames and scarves for glimmers ---------- */
 function wear(kind,i){
   const list=kind==='flame'?FLAMES:SCARVES,k=kind+i;
   if(!list[i].cost||Save.d.own[k]){Save.d[kind]=i;Save.write();return;}
   if(Save.d.glim<list[i].cost){sfx('lampOff');UI.no=1;return;}
-  Save.d.glim-=list[i].cost;Save.d.own[k]=1;Save.d[kind]=i;Save.write();sfx('ember');P.joy=2;UI.yes=1;
+  Save.d.glim-=list[i].cost;Save.d.own[k]=1;Save.d[kind]=i;Save.write();sfx('ember');P.joy=2;UI.yes=1;Track.ev('wardrobe_buy',{item:list[i].name,kind,cost:list[i].cost});
 }
 function drawWardrobe(){
   uiFrame('wardrobe');ctx.fillStyle='rgba(4,5,8,.74)';ctx.fillRect(0,0,W,H);
@@ -3822,6 +3945,7 @@ function drawWardrobe(){
       ctx.font='13px Georgia,serif';ctx.fillStyle=on?'rgba(255,205,140,.95)':own?'rgba(238,236,226,.5)':Save.d.glim>=q.cost?'rgba(255,220,150,.95)':'rgba(238,236,226,.38)';ctx.fillText(on?'worn':own?'wear':`${q.cost} glimmers`,mx,y0+131);});};
   row('the flame','flame',FLAMES,170);row('the scarf','scarf',SCARVES,390);
   textButton('‹  back',90,H-26,{cb:toTitle,font:'italic 19px Georgia,serif'});
+  if(Ads.canGift())textButton(`watch an ad  ·  +${ADS.gift} glimmers`,W/2,H-60,{cb:()=>Ads.gift()});
 }
 
 /* ---------- level select ---------- */
@@ -3880,7 +4004,7 @@ function drawStats(){
   uiFrame('stats');
   ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.fillStyle='rgba(238,236,226,.92)';ctx.font='300 36px Georgia,serif';ctx.fillText('your journey',W/2,62);
-  ctx.font='italic 13px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.45)';ctx.fillText('kept only on this device',W/2,86);
+  ctx.font='italic 13px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.45)';ctx.fillText(Track.plug&&Track.allowed()?'your progress is kept on this device  ·  play data is shared to improve the game':'kept only on this device',W/2,86);
   const st=Save.d.stats,N=LEVELS.length;
   const cards=[
     ['levels walked',`${Save.cleared()} / ${N}`],['stars',`${Save.starTotal()} / ${N*3}`],['embers',`${Save.total()} / ${N*3}`],['time in the wood',fmtLong(st.time)],
@@ -3902,6 +4026,8 @@ function drawStats(){
   ctx.textAlign='center';ctx.font='italic 14px Georgia,serif';ctx.fillStyle='rgba(255,214,160,.7)';
   ctx.fillText(`${ms.filter(m=>m[2]).length} of ${ms.length} milestones`,W/2,555);
   textButton('‹  back',90,H-26,{cb:toTitle,font:'italic 19px Georgia,serif'});
+  if(Track.plug)textButton(`share play data  ${Track.allowed()?'on':'off'}`,W-150,H-26,{cb:()=>Track.choose(!Track.allowed()),font:'italic 17px Georgia,serif'});
+  if(Ads.privacy)textButton('ad privacy',W-150,H-72,{cb:()=>calm(Ads.plug.showPrivacyOptionsForm()),font:'italic 17px Georgia,serif'});
   textButton('play',W/2,H-40,{cb:()=>startLevel(continueIndex())});
 }
 
@@ -4000,6 +4126,7 @@ function drawPause(){
   textButton(`sound  ${Save.d.sfx?'on':'off'}`,W/2-120,y,{font:sm,cb:()=>setSfx(!Save.d.sfx)});
   textButton(`graphics  ${GFX[Save.d.gfx|0].name}`,W/2+60,y,{font:sm,cb:()=>setGfx((Save.d.gfx|0)+1)});
   textButton(`controls  ${Save.d.ctrl?'swipe':'buttons'}`,W/2+260,y,{font:sm,cb:()=>{Save.d.ctrl=Save.d.ctrl?0:1;Save.write();}});
+  if(Ads.canSkip())textButton('watch an ad  ·  skip to the next resting place',W/2,y+58,{cb:()=>Ads.skip()});
   ctx.font='13px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.32)';ctx.textAlign='center';
   ctx.fillText(isTouch?'slide to walk · swipe up to jump · hold right side = H · tap right side = lantern · swipe down = flare':'←→ / AD walk   space jump   hold H pull / use   F lantern   G flare   R rest   M mute',W/2,H-26);
 }
@@ -4031,11 +4158,13 @@ function drawClear(){
   ctx.globalAlpha=1;
   if(clearT>1.4){
     const next=LEVELS[LI+1],nc=next&&next.ch!==L.ch;
-    if(next)textButton(nc?`on to chapter ${ROMAN[next.ch]}  ›`:'onward  ›',W/2,494,{cb:()=>startLevel(LI+1),alpha:a});
+    if(next)textButton(nc?`on to chapter ${ROMAN[next.ch]}  ›`:'onward  ›',W/2,494,{cb:()=>Ads.onward(LI+1,()=>startLevel(LI+1)),alpha:a});
     else textButton('what lies beyond  ›',W/2,494,{cb:openSoon,alpha:a});
     textButton('again',W/2-170,540,{cb:()=>startLevel(LI),alpha:a,font:'italic 18px Georgia,serif'});
     textButton('levels',W/2,540,{cb:openSelect,alpha:a,font:'italic 18px Georgia,serif'});
     textButton('home',W/2+170,540,{cb:toTitle,alpha:a,font:'italic 18px Georgia,serif'});
+    if(Ads.canDouble())textButton(`watch an ad  ·  double your ${L.glim} glimmers`,W/2,600,{cb:()=>Ads.double(),alpha:a,font:'italic 19px Georgia,serif'});
+    else if(L.doubled){ctx.textAlign='center';ctx.font='italic 16px Georgia,serif';ctx.fillStyle='rgba(255,216,150,.85)';ctx.fillText(`glimmers doubled  ·  +${L.doubled}`,W/2,600);}
   }
 }
 
@@ -4176,6 +4305,7 @@ function press(k){
 }
 function bootGo(){audioWake();if(!Save.d.seenIntro)Prologue.start();else toTitle();}
 function goBack(){
+  if(Ads.busy)return;
   if(state==='select'||state==='stats'||state==='help'||state==='wardrobe'||state==='soon')toTitle();
   else if(state==='paused')resumeGame();
   else if(state==='clear'&&clearT>1.4)openSelect();
@@ -4287,6 +4417,7 @@ if(capApp)capApp.addListener('backButton',()=>{
 Save.resolve(); // stored level ids → positions in the current level list, day streak
 loadLevel(0);
 state='boot';
+Track.start();Ads.start();
 
 let last=performance.now(),acc=0,perfT=0,perfN=0;
 function frame(now){
@@ -4307,7 +4438,7 @@ function perfWatch(dt){
   perfT+=dt;perfN++;
   if(perfT>4){const avg=perfT/perfN;perfT=perfN=0;if(avg>1/48&&perfDrop<2){perfDrop++;fit();}}
 }
-window.__ashwood={get state(){return state;},get L(){return L;},P,LN,K,GK,FL,DIFFS,setDiff,startLevel,tick,render,drop,DIFFS_:DIFFS,toTitle,openSelect,openWardrobe,openStats,openHelp,UI,Music,AU,MOODS,Types,CHAIN,cam,parts:()=>parts,respawn,completeLevel,pend:()=>({state,TIP}),setState(v){state=v;},setCp(i){cpI=i;},get deaths(){return deaths;},Save,LEVELS,press,die,lanternPlace,lanternTake,throwFlare,simulate,get cpI(){return cpI;},get DIFF(){return DIFF;}};
+window.__ashwood={get state(){return state;},get L(){return L;},P,LN,K,GK,FL,DIFFS,setDiff,startLevel,tick,render,drop,DIFFS_:DIFFS,toTitle,openSelect,openWardrobe,openStats,openHelp,UI,Music,AU,MOODS,Types,CHAIN,cam,parts:()=>parts,respawn,completeLevel,pend:()=>({state,TIP}),setState(v){state=v;},setCp(i){cpI=i;},get deaths(){return deaths;},Save,LEVELS,Track,Ads,ADS,pauseGame,press,die,lanternPlace,lanternTake,throwFlare,simulate,get cpI(){return cpI;},get DIFF(){return DIFF;}};
 
 }
 

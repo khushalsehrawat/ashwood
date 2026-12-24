@@ -21,6 +21,8 @@
     "engine/lantern.js",
     "engine/flare.js",
     "engine/world.js",
+    "services/analytics.js",
+    "services/ads.js",
     "objects/lamp.js",
     "objects/plate.js",
     "objects/lever.js",

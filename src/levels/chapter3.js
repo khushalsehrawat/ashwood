@@ -10,7 +10,7 @@ const CH3=[
 {name:'the iron gates',ch:2,dark:.5,build:b=>{
   b.cp(60);b.g(-400,1800);b.crate(300);b.rock(560,380);b.rock(640,470);b.plate(700,560,100,'g0');b.gate(1100,300,560,'g0');
   b.cp(1150);b.crate(1300);b.lever(1720,560,'b');b.bridge(2200,560,400,'b');b.g(2200,4300);b.rock(2350,2230);
-  b.plate(2500,560,100,'g1');b.gate(2900,300,560,'g1');b.cp(2950);b.pend(3100,90,430,.85,2.3,0);b.pend(3300,90,430,.85,2.3,2);b.crawl(3560,3430,3680);b.exit(3700);
+  b.plate(2500,560,100,'g1');b.gate(2900,300,560,'g1');b.cp(2950);b.pend(3240,90,430,.6,2.3,0);b.pend(3380,90,430,.6,2.3,2);b.crawl(3400,3380,3470);b.exit(3700);
   b.lamp(1000,470,{post:true});b.shade(1500,280);b.ember(900,480);b.ember(2000,480);b.ember(3200,470);
 }},
 {name:'the night river',ch:2,dark:.55,build:b=>{

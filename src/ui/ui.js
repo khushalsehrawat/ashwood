@@ -4,7 +4,7 @@ const UI={btns:[],focus:0,scr:'',t:0,mouse:false};
 function uiFrame(scr){if(UI.scr!==scr){UI.scr=scr;UI.focus=0;UI.t=0;}UI.btns=[];}
 function uiAdd(b){UI.btns.push(b);return UI.btns.length-1===UI.focus;}
 function uiHit(x,y){for(let i=UI.btns.length-1;i>=0;i--){const b=UI.btns[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return i;}return -1;}
-function uiActivate(i){const b=UI.btns[i];if(!b)return;UI.focus=i;if(b.dis){sfx('lampOff');return;}sfx('uiOk');b.cb();}
+function uiActivate(i){const b=UI.btns[i];if(!b||Ads.busy)return;UI.focus=i;if(b.dis){sfx('lampOff');return;}sfx('uiOk');b.cb();}
 function uiNav(dx,dy){
   const a=UI.btns[UI.focus];if(!a){UI.focus=0;return;}
   const ax=a.x+a.w/2,ay=a.y+a.h/2;let best=-1,bs=1e9;

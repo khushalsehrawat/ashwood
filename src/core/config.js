@@ -7,6 +7,16 @@ const VERSION='3.0';
      true   store build:   starts on medium and levels open one by one                              */
 const RELEASE=false;
 
+/* Ads. Everything is off until `on` is true AND the AdMob plugin is installed (see src/README.md → Ads).
+   Keep `test` true while building: it shows Google's test ads. Clicking your own real ads can get an account banned. */
+const ADS={
+  on:false,test:true,
+  rewarded:'',between:'',            // your AdMob ad unit ids ("rewarded" and "interstitial"), used when test is false
+  everyLevels:3,gapSeconds:180,      // an ad between levels: at most every 3 levels and 3 minutes apart
+  gift:60,giftsPerDay:5,             // glimmers for an ad in the wardrobe
+  skipAfterFalls:5                   // offer to skip to the next resting place after this many falls
+};
+
 // Player movement feel. Jump apex ≈ jump²/(2G) ≈ 118 px, flat jump ≈ 160 px.
 const PHYS={run:250,push:150,pull:105,accG:14,accA:5,jump:720,cut:280,fall:1400,coyote:.1,buffer:.13};
 

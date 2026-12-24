@@ -31,7 +31,7 @@ defineObject('boss',{
     if(o.st==='dead'){
       if(Math.random()<dt*14){const x=o.x+rand(-60,60),y=(o.cy??o.y-50)+rand(-50,40);flash(x,y,150,.9,.25);sparks(x,y,14,300);}
       if(o.K.dying)o.K.dying(o,dt);
-      if(o.t>2.2){o.st='done';o.t=0;const cy=o.cy??o.y-50;spill(o.x,cy,34);flash(o.x,cy,420,1,.9,'warm');sparks(o.x,cy,60,480);addShake(14);sfx('victory');P.joy=4;Save.d.bosses[o.kind]=1;Save.stat('bosses');Save.write();}
+      if(o.t>2.2){o.st='done';o.t=0;const cy=o.cy??o.y-50;spill(o.x,cy,34);flash(o.x,cy,420,1,.9,'warm');sparks(o.x,cy,60,480);addShake(14);sfx('victory');P.joy=4;Save.d.bosses[o.kind]=1;Save.stat('bosses');Track.level('boss_defeated',{boss:o.kind,falls:deaths});Save.write();}
       return;}
     if(o.st!=='fight')return;
     if(P.dead)return;

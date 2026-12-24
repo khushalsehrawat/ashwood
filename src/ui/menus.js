@@ -19,6 +19,7 @@ const continueIndex=()=>clamp(Math.min(Save.d.cur,Save.open()),0,LEVELS.length-1
 
 /* ---------- home ---------- */
 function drawTitle(){
+  if(Track.needAsk()){drawAsk();return;}
   uiFrame('title');
   const a=clamp(UI.t*1.2,0,1),lt=k=>`rgba(238,238,228,${k*a})`;
   { // a dark hush behind the menu so the words always read
@@ -62,14 +63,22 @@ function drawTitle(){
   ctx.textAlign='left';ctx.fillStyle=lt(.4);
   const st=Save.d.stats;ctx.fillText(`v${VERSION}${RELEASE?'':' test'}   ·   ${st.streak>1?`day streak ${st.streak}   ·   `:''}${fmtLong(st.time)} in the wood`,34,H-28);
 }
-function setDiff(i){Save.d.diff=i;DIFF=DIFFS[i];Save.write();}
+function setDiff(i){Save.d.diff=i;DIFF=DIFFS[i];Save.write();Track.difficulty();}
+// asked once, before any play data leaves the phone, where the law wants a clear yes
+function drawAsk(){
+  uiFrame('ask');ctx.fillStyle='rgba(4,5,8,.8)';ctx.fillRect(0,0,W,H);ctx.textAlign='center';
+  ctx.font='300 38px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.95)';ctx.fillText('may the wood learn from your steps?',W/2,220);
+  ctx.font='italic 18px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.75)';
+  ['Ashwood can send play data to its maker through Google Firebase:','which levels you play, where you fall, your kind of phone and your country.','It never asks for your name. You can change this at any time under statistics.'].forEach((l,i)=>ctx.fillText(l,W/2,280+i*30));
+  textButton('yes, share play data',W/2-170,430,{cb:()=>Track.choose(true)});textButton('no, thank you',W/2+170,430,{cb:()=>Track.choose(false)});
+}
 
 /* ---------- wardrobe: flames and scarves for glimmers ---------- */
 function wear(kind,i){
   const list=kind==='flame'?FLAMES:SCARVES,k=kind+i;
   if(!list[i].cost||Save.d.own[k]){Save.d[kind]=i;Save.write();return;}
   if(Save.d.glim<list[i].cost){sfx('lampOff');UI.no=1;return;}
-  Save.d.glim-=list[i].cost;Save.d.own[k]=1;Save.d[kind]=i;Save.write();sfx('ember');P.joy=2;UI.yes=1;
+  Save.d.glim-=list[i].cost;Save.d.own[k]=1;Save.d[kind]=i;Save.write();sfx('ember');P.joy=2;UI.yes=1;Track.ev('wardrobe_buy',{item:list[i].name,kind,cost:list[i].cost});
 }
 function drawWardrobe(){
   uiFrame('wardrobe');ctx.fillStyle='rgba(4,5,8,.74)';ctx.fillRect(0,0,W,H);
@@ -94,6 +103,7 @@ function drawWardrobe(){
       ctx.font='13px Georgia,serif';ctx.fillStyle=on?'rgba(255,205,140,.95)':own?'rgba(238,236,226,.5)':Save.d.glim>=q.cost?'rgba(255,220,150,.95)':'rgba(238,236,226,.38)';ctx.fillText(on?'worn':own?'wear':`${q.cost} glimmers`,mx,y0+131);});};
   row('the flame','flame',FLAMES,170);row('the scarf','scarf',SCARVES,390);
   textButton('‹  back',90,H-26,{cb:toTitle,font:'italic 19px Georgia,serif'});
+  if(Ads.canGift())textButton(`watch an ad  ·  +${ADS.gift} glimmers`,W/2,H-60,{cb:()=>Ads.gift()});
 }
 
 /* ---------- level select ---------- */
@@ -152,7 +162,7 @@ function drawStats(){
   uiFrame('stats');
   ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.fillStyle='rgba(238,236,226,.92)';ctx.font='300 36px Georgia,serif';ctx.fillText('your journey',W/2,62);
-  ctx.font='italic 13px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.45)';ctx.fillText('kept only on this device',W/2,86);
+  ctx.font='italic 13px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.45)';ctx.fillText(Track.plug&&Track.allowed()?'your progress is kept on this device  ·  play data is shared to improve the game':'kept only on this device',W/2,86);
   const st=Save.d.stats,N=LEVELS.length;
   const cards=[
     ['levels walked',`${Save.cleared()} / ${N}`],['stars',`${Save.starTotal()} / ${N*3}`],['embers',`${Save.total()} / ${N*3}`],['time in the wood',fmtLong(st.time)],
@@ -174,6 +184,8 @@ function drawStats(){
   ctx.textAlign='center';ctx.font='italic 14px Georgia,serif';ctx.fillStyle='rgba(255,214,160,.7)';
   ctx.fillText(`${ms.filter(m=>m[2]).length} of ${ms.length} milestones`,W/2,555);
   textButton('‹  back',90,H-26,{cb:toTitle,font:'italic 19px Georgia,serif'});
+  if(Track.plug)textButton(`share play data  ${Track.allowed()?'on':'off'}`,W-150,H-26,{cb:()=>Track.choose(!Track.allowed()),font:'italic 17px Georgia,serif'});
+  if(Ads.privacy)textButton('ad privacy',W-150,H-72,{cb:()=>calm(Ads.plug.showPrivacyOptionsForm()),font:'italic 17px Georgia,serif'});
   textButton('play',W/2,H-40,{cb:()=>startLevel(continueIndex())});
 }
 
@@ -272,6 +284,7 @@ function drawPause(){
   textButton(`sound  ${Save.d.sfx?'on':'off'}`,W/2-120,y,{font:sm,cb:()=>setSfx(!Save.d.sfx)});
   textButton(`graphics  ${GFX[Save.d.gfx|0].name}`,W/2+60,y,{font:sm,cb:()=>setGfx((Save.d.gfx|0)+1)});
   textButton(`controls  ${Save.d.ctrl?'swipe':'buttons'}`,W/2+260,y,{font:sm,cb:()=>{Save.d.ctrl=Save.d.ctrl?0:1;Save.write();}});
+  if(Ads.canSkip())textButton('watch an ad  ·  skip to the next resting place',W/2,y+58,{cb:()=>Ads.skip()});
   ctx.font='13px Georgia,serif';ctx.fillStyle='rgba(238,236,226,.32)';ctx.textAlign='center';
   ctx.fillText(isTouch?'slide to walk · swipe up to jump · hold right side = H · tap right side = lantern · swipe down = flare':'←→ / AD walk   space jump   hold H pull / use   F lantern   G flare   R rest   M mute',W/2,H-26);
 }
@@ -303,11 +316,13 @@ function drawClear(){
   ctx.globalAlpha=1;
   if(clearT>1.4){
     const next=LEVELS[LI+1],nc=next&&next.ch!==L.ch;
-    if(next)textButton(nc?`on to chapter ${ROMAN[next.ch]}  ›`:'onward  ›',W/2,494,{cb:()=>startLevel(LI+1),alpha:a});
+    if(next)textButton(nc?`on to chapter ${ROMAN[next.ch]}  ›`:'onward  ›',W/2,494,{cb:()=>Ads.onward(LI+1,()=>startLevel(LI+1)),alpha:a});
     else textButton('what lies beyond  ›',W/2,494,{cb:openSoon,alpha:a});
     textButton('again',W/2-170,540,{cb:()=>startLevel(LI),alpha:a,font:'italic 18px Georgia,serif'});
     textButton('levels',W/2,540,{cb:openSelect,alpha:a,font:'italic 18px Georgia,serif'});
     textButton('home',W/2+170,540,{cb:toTitle,alpha:a,font:'italic 18px Georgia,serif'});
+    if(Ads.canDouble())textButton(`watch an ad  ·  double your ${L.glim} glimmers`,W/2,600,{cb:()=>Ads.double(),alpha:a,font:'italic 19px Georgia,serif'});
+    else if(L.doubled){ctx.textAlign='center';ctx.font='italic 16px Georgia,serif';ctx.fillStyle='rgba(255,216,150,.85)';ctx.fillText(`glimmers doubled  ·  +${L.doubled}`,W/2,600);}
   }
 }
 

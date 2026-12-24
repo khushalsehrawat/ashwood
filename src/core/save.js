@@ -8,7 +8,7 @@ const lvId=li=>LEVELS[li]?LEVELS[li].id:String(li);
 const lvIndex=id=>LEVELS.findIndex(l=>l.id===id);
 const Save={
   d:{v:3,unlocked:0,cur:0,unlId:null,curId:null,embers:{},best:{},music:1,sfx:1,seenIntro:0,deaths:0,done:0,gfx:0,
-     diff:RELEASE?1:0,ctrl:0,tips:{},soon:0,glim:0,flame:0,scarf:0,own:{},hap:1,gift:0,bosses:{},easyOnce:0,
+     diff:RELEASE?1:0,ctrl:0,tips:{},soon:0,glim:0,flame:0,scarf:0,own:{},hap:1,gift:0,bosses:{},easyOnce:0,share:null,adDay:0,adN:0,
      stats:{time:0,jumps:0,flares:0,repel:0,ropes:0,boats:0,levels:0,rocks:0,sessions:0,firstDay:0,lastDay:0,streak:0,bestStreak:0,bosses:0,chain:0,glims:0}},
   load(){
     try{

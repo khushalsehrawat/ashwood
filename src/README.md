@@ -27,6 +27,7 @@ because the next build overwrites it.
 | `levels/` | `chapter1/2/3.js` original levels, `new.js` 3.0 levels and boss arenas, `prologue.js`, `index.js` (play order) |
 | `render/` | world drawing, the wanderer, darkness / colour grade / film effects, HUD |
 | `ui/` | small canvas UI kit + title, level select, pause and level-complete screens |
+| `services/` | `analytics.js` play data for Firebase, `ads.js` the ad spots (off) |
 | `scenes/` | the opening prologue and the ending |
 | `input/` | keyboard, touch buttons, taps, Android back button |
 
@@ -84,3 +85,29 @@ Give every level three `b.ember(x,y)` and at least one `b.cp(x)` resting place a
 - **Music** (`audio/music.js`): every chapter, chase and boss has its own tune in `MOODS`; the notation is explained at the top.
 - **Wardrobe**: flames and scarves bought with glimmers (`FLAMES`, `SCARVES` in `config.js`).
 - **Speed**: never copy the game canvas (`cv`) back onto itself for an effect; it stalls phones. Draw effects from sprites.
+
+## Play data (Firebase Analytics)
+
+`services/analytics.js` sends events; `Track.ev(name, params)` adds a new one.
+
+1. In the [Firebase console](https://console.firebase.google.com) create a project (with Google Analytics on) and add an Android app
+   with the package name `com.ashwoodgame.app`.
+2. Download `google-services.json` into `android/app/`. Without that file the game runs normally but sends nothing.
+3. Rebuild the app. To watch events live: `adb shell setprop debug.firebase.analytics.app com.ashwoodgame.app`, then open DebugView.
+4. In Analytics → Admin → Custom definitions, register the event parameters `level`, `level_name`, `difficulty`, `falls`, `spot`
+   and the user property `build` (`test` or `live`, from `RELEASE`), so they can be used in reports.
+
+Players in Europe are asked before anything is sent; everyone can switch it off under statistics.
+
+## Ads
+
+`services/ads.js` holds the spots; the settings are `ADS` in `core/config.js`. To switch ads on:
+
+1. Create the app and two ad units (rewarded, interstitial) in AdMob, plus a consent message under Privacy & messaging.
+2. `npm install @capacitor-community/admob@^8` (version 9 needs Capacitor 9).
+3. Put your AdMob **app** id in `android/app/src/main/AndroidManifest.xml`, inside `<application>`. The app crashes at start without it:
+   `<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-…~…" />`
+   and delete the three `tools:node="remove"` permission lines.
+4. In `ADS` set `on:true`, keep `test:true`, run `npm run sync` and try every spot on a phone.
+5. For the store build put your ad unit ids in `ADS` and set `test:false`. Update the privacy policy, and "Contains ads",
+   the advertising id and Data safety answers in Play Console.
