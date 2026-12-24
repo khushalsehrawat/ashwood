@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ashwood: Dark Puzzle Platformer Game for Android</title>
+<meta name="description" content="Ashwood is an offline puzzle platformer for Android. Carry the last light through a dark forest: 48 levels, 8 bosses, rope swings and shadow puzzles.">
+<link rel="canonical" href="https://khushalsehrawat.github.io/ashwood/">
+<link rel="icon" href="img/icon.png">
+<meta name="theme-color" content="#120e10">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ashwood: Dark Puzzle Platformer Game for Android">
+<meta property="og:description" content="Ashwood is an offline puzzle platformer for Android. Carry the last light through a dark forest: 48 levels, 8 bosses, rope swings and shadow puzzles.">
+<meta property="og:url" content="https://khushalsehrawat.github.io/ashwood/">
+<meta property="og:image" content="https://khushalsehrawat.github.io/ashwood/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["VideoGame","MobileApplication"],"@id":"https://khushalsehrawat.github.io/ashwood/#game","name":"Ashwood","url":"https://khushalsehrawat.github.io/ashwood/","description":"Ashwood is an offline puzzle platformer for Android. Carry the last light through a dark forest: 48 levels, 8 bosses, rope swings and shadow puzzles.","image":"https://khushalsehrawat.github.io/ashwood/img/share.jpg","screenshot":["https://khushalsehrawat.github.io/ashwood/img/ashwood-1.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-2.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-3.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-4.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-5.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-6.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-7.jpg","https://khushalsehrawat.github.io/ashwood/img/ashwood-8.jpg"],"genre":["Puzzle platformer","Adventure"],"gamePlatform":"Android","operatingSystem":"Android 7.0 or later","applicationCategory":"GameApplication","playMode":"https://schema.org/SinglePlayer","softwareVersion":"3.0","inLanguage":"en","author":{"@type":"Person","name":"Khushal Sehrawat"}},{"@type":"FAQPage","@id":"https://khushalsehrawat.github.io/ashwood/#faq","mainEntity":[{"@type":"Question","name":"What kind of game is Ashwood?","acceptedAnswer":{"@type":"Answer","text":"Ashwood is a 2D side-scrolling puzzle platformer for Android. It has a dark silhouette style, light and shadow puzzles, rope swings, river crossings and boss fights."}},{"@type":"Question","name":"Can I play Ashwood offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. All 48 levels work without an internet connection."}},{"@type":"Question","name":"How many levels and bosses does Ashwood have?","acceptedAnswer":{"@type":"Answer","text":"Ashwood has 48 levels in 8 chapters, including 8 boss fights. There are 144 hidden embers to find and up to 3 stars to earn in every level."}},{"@type":"Question","name":"How do the light puzzles work?","acceptedAnswer":{"@type":"Answer","text":"You carry a lantern. Pale planks exist only where light touches them, shadow paths melt in the light, and thorns wither in the glow and grow back in the dark. You decide where to carry, set down or hang the lantern to open the way."}},{"@type":"Question","name":"Is Ashwood a horror game?","acceptedAnswer":{"@type":"Answer","text":"No. It is dark and moody, with shadowy creatures and some tense moments, but there is no blood or gore."}},{"@type":"Question","name":"Is Ashwood hard?","acceptedAnswer":{"@type":"Answer","text":"You choose. There are four difficulty levels: easy, medium, hard and extreme. Easy has gentler hazards and forgives more mistakes. Extreme has faster traps and furious bosses."}},{"@type":"Question","name":"Do I need an account to play?","acceptedAnswer":{"@type":"Answer","text":"No. You install the game and start playing."}},{"@type":"Question","name":"Who makes Ashwood?","acceptedAnswer":{"@type":"Answer","text":"Ashwood is made by Khushal Sehrawat. You can write to thevb24official@gmail.com."}}]}]}</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#120e10;color:#ddd6cc;font:18px/1.65 Georgia,"Times New Roman",serif}
+a{color:#ffb865}
+a:focus-visible{outline:2px solid #ffb865;outline-offset:3px}
+.hero{min-height:min(88vh,820px);display:flex;align-items:flex-end;background:linear-gradient(180deg,rgba(18,14,16,.1) 45%,#120e10 97%),url(img/hero.jpg) 42% 30%/cover}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 24px}
+h1{font-weight:400;font-size:clamp(44px,9vw,92px);letter-spacing:.14em;line-height:1;margin:0 0 18px;color:#fff4e4}
+.lead{font-size:clamp(19px,2.4vw,23px);line-height:1.5;max-width:34em;margin:0 0 18px;color:#f0e6d8}
+.soon{color:#ffb865;margin:0 0 40px}
+h2{font-weight:400;font-size:clamp(27px,4vw,36px);line-height:1.2;color:#fff4e4;margin:88px 0 14px}
+p{max-width:38em}
+.shots{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 20px;margin:32px 0 0}
+figure{margin:0}
+figure:first-child{grid-column:1/-1}
+img{display:block;width:100%;height:auto;border-radius:4px}
+figcaption{margin-top:8px;font-size:16px;color:#aba296}
+table{border-collapse:collapse;width:100%;max-width:720px;margin-top:20px}
+th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid #352c2c}
+th{font-weight:400;color:#aba296;width:38%}
+h3{font-weight:400;font-size:21px;color:#ffd9a8;margin:30px 0 4px}
+h3+p{margin-top:0}
+footer{margin-top:96px;padding:28px 0 48px;border-top:1px solid #352c2c;font-size:16px;color:#aba296}
+@media(max-width:640px){.shots{grid-template-columns:1fr}h1{letter-spacing:.08em}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<h1>Ashwood</h1>
+<p class="lead">Ashwood is a dark, atmospheric puzzle platformer for Android. You carry the last light through a haunted forest, across 48 levels and past 8 bosses, and you can play it all offline.</p>
+<p class="soon">Coming to Google Play</p>
+</div></header>
+<main class="wrap">
+<h2 style="margin-top:40px">Your lantern is the puzzle</h2>
+<p>When the grey came down, every fire in the valley went out. All but one. Now you carry it.</p>
+<p>Light changes the wood around you. Pale planks exist only where light touches them. Shadow paths melt in the glow. Thorns wither, then grow back in the dark. Carry the lantern, set it down or hang it on a hook, and find the one spot that opens the way.</p>
+<div class="shots">
+<figure><img src="img/ashwood-2.jpg" width="1280" height="720" loading="lazy" alt="The wanderer swings from a bell rope with a glowing lantern"><figcaption>Swing on ropes that ring the bells</figcaption></figure>
+<figure><img src="img/ashwood-3.jpg" width="1280" height="720" loading="lazy" alt="The wanderer crosses a dark river by boat beside an enemy boat"><figcaption>Cross rivers while raiders close in</figcaption></figure>
+<figure><img src="img/ashwood-4.jpg" width="1280" height="720" loading="lazy" alt="A pale plank appears where lamplight falls across a gap"><figcaption>Pale planks appear only in the light</figcaption></figure>
+<figure><img src="img/ashwood-6.jpg" width="1280" height="720" loading="lazy" alt="Swinging stones block the path through a blue night forest"><figcaption>Time your steps past swinging stones</figcaption></figure>
+<figure><img src="img/ashwood-5.jpg" width="1280" height="720" loading="lazy" alt="The Moth Queen boss hovers above the wanderer"><figcaption>The Moth Queen is drawn to your flame</figcaption></figure>
+<figure><img src="img/ashwood-7.jpg" width="1280" height="720" loading="lazy" alt="The Stone Choir, a giant stone boss, raises its fists"><figcaption>The Stone Choir fills the whole path</figcaption></figure>
+<figure><img src="img/ashwood-8.jpg" width="1280" height="720" loading="lazy" alt="The Hollow King boss stands beneath hanging lamps"><figcaption>The Hollow King fears the old lamps</figcaption></figure>
+</div>
+<h2>Ashwood at a glance</h2>
+<table>
+<tr><th scope="row">Type of game</th><td>2D puzzle platformer and adventure, single player</td></tr>
+<tr><th scope="row">Platform</th><td>Android 7.0 or later</td></tr>
+<tr><th scope="row">Levels</th><td>48 levels in 8 chapters</td></tr>
+<tr><th scope="row">Bosses</th><td>8, ending with the last Warden</td></tr>
+<tr><th scope="row">Difficulty</th><td>Easy, medium, hard and extreme</td></tr>
+<tr><th scope="row">Works offline</th><td>Yes</td></tr>
+<tr><th scope="row">Account needed</th><td>No</td></tr>
+<tr><th scope="row">Controls</th><td>Swipes or on-screen buttons</td></tr>
+<tr><th scope="row">To collect</th><td>144 embers, up to 3 stars a level, and glimmers for new flames and scarves</td></tr>
+<tr><th scope="row">Made by</th><td>Khushal Sehrawat</td></tr>
+</table>
+<h2>Questions about Ashwood</h2>
+<h3>What kind of game is Ashwood?</h3>
+<p>Ashwood is a 2D side-scrolling puzzle platformer for Android. It has a dark silhouette style, light and shadow puzzles, rope swings, river crossings and boss fights.</p>
+<h3>Can I play Ashwood offline?</h3>
+<p>Yes. All 48 levels work without an internet connection.</p>
+<h3>How many levels and bosses does Ashwood have?</h3>
+<p>Ashwood has 48 levels in 8 chapters, including 8 boss fights. There are 144 hidden embers to find and up to 3 stars to earn in every level.</p>
+<h3>How do the light puzzles work?</h3>
+<p>You carry a lantern. Pale planks exist only where light touches them, shadow paths melt in the light, and thorns wither in the glow and grow back in the dark. You decide where to carry, set down or hang the lantern to open the way.</p>
+<h3>Is Ashwood a horror game?</h3>
+<p>No. It is dark and moody, with shadowy creatures and some tense moments, but there is no blood or gore.</p>
+<h3>Is Ashwood hard?</h3>
+<p>You choose. There are four difficulty levels: easy, medium, hard and extreme. Easy has gentler hazards and forgives more mistakes. Extreme has faster traps and furious bosses.</p>
+<h3>Do I need an account to play?</h3>
+<p>No. You install the game and start playing.</p>
+<h3>Who makes Ashwood?</h3>
+<p>Ashwood is made by Khushal Sehrawat. You can write to thevb24official@gmail.com.</p>
+<footer><a href="privacy-policy.html">Privacy policy</a> &nbsp; <a href="mailto:thevb24official@gmail.com">thevb24official@gmail.com</a></footer>
+</main>
+</body>
+</html>
