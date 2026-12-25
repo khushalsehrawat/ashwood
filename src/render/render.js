@@ -8,17 +8,13 @@ function render(){
   if(state==='boot'){drawBoot();return;}
   const sh=cam.shake,cx=cam.x+(Math.random()-.5)*sh,cy=cam.y+(Math.random()-.5)*sh;
 
-  drawBackdrop(cx,cy);
+  drawBackdrop(cx,cy); // sky, far trees, grade and lit fog: painted small, then laid down once
   ctx.save();ctx.translate(-cx,-cy);drawWorld(cx,cy);ctx.restore();
   drawDarkness(cx,cy);
-  drawGrade();
-  drawLit(cx,cy);
   ctx.save();ctx.translate(-cx,-cy);drawEmissive(cx,cy);ctx.restore();
   drawGlows(cx,cy);
-  puffs(frontPuffs,cx,cy);
-  {const ox=-(((cx*1.3)%LW)+LW)%LW,oy=-120-(cy-54)*.3;ctx.drawImage(fg,ox,oy);ctx.drawImage(fg,ox+LW,oy);}
+  drawFront(cx,cy);
   drawAsh();Sky.front();
-  drawBloom(cx,cy);
   drawFilm();
   drawBars(state==='intro'||state==='ending'?62:0);
   if(state==='intro')Prologue.draw(true);

@@ -51,12 +51,12 @@ function updateAsh(dt){
   }
 }
 function drawAsh(){
-  const dark=L?L.dark:0;
+  const dark=L?L.dark:0;ctx.fillStyle=dark>.3?'rgb(190,190,185)':'rgb(30,30,28)';
   for(const a of ASH){
     if(a.f&&dark>.3)continue; // fireflies are drawn in the glow pass in dark places
-    ctx.fillStyle=`rgba(${dark>.3?'190,190,185':'30,30,28'},${.32*a.z})`;
-    ctx.fillRect(a.x,a.y,a.s,a.s*1.5);
+    ctx.globalAlpha=.32*a.z;ctx.fillRect(a.x,a.y,a.s,a.s*1.5);
   }
+  ctx.globalAlpha=1;
 }
 function drawFireflies(){
   if(!L||L.dark<=.3)return;

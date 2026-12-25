@@ -3,7 +3,7 @@ function glowSprite(r,g,b){
   const c=mk(256,256),x=c.getContext('2d'),rg=x.createRadialGradient(128,128,0,128,128,128);
   rg.addColorStop(0,`rgba(${r},${g},${b},1)`);rg.addColorStop(.16,`rgba(${r},${g},${b},.45)`);
   rg.addColorStop(.5,`rgba(${r},${g},${b},.12)`);rg.addColorStop(1,`rgba(${r},${g},${b},0)`);
-  x.fillStyle=rg;x.fillRect(0,0,256,256);return c;
+  x.fillStyle=rg;x.fillRect(0,0,256,256);return frozen(c);
 }
 const SPR={warm:glowSprite(255,176,92),pale:glowSprite(255,246,228),cold:glowSprite(170,204,255),gold:glowSprite(255,214,140),flare:glowSprite(255,112,64)};
 // one flame sprite per wardrobe colour: the glow, and its hotter heart
@@ -12,7 +12,7 @@ const flameI=()=>clamp(Save.d.flame|0,0,FLAMES.length-1);
 // opaque-to-clear disc used to cut light holes out of the darkness layer
 SPR.hole=(()=>{const c=mk(256,256),x=c.getContext('2d'),rg=x.createRadialGradient(128,128,0,128,128,128);
   rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(.5,'rgba(0,0,0,.82)');rg.addColorStop(.8,'rgba(0,0,0,.3)');rg.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=rg;x.fillRect(0,0,256,256);return c;})();
+  x.fillStyle=rg;x.fillRect(0,0,256,256);return frozen(c);})();
 
 function glowAt(spr,x,y,r,a){if(a<=.003||r<=0)return;ctx.globalAlpha=Math.min(1,a);ctx.drawImage(spr,x-r,y-r,r*2,r*2);ctx.globalAlpha=1;}
 
@@ -53,5 +53,5 @@ const HEART=(()=>{
   // hollow where the lantern rests
   g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(500,870,26,38,0,0,TAU);g.fill();
   g.globalCompositeOperation='source-over';g.fillStyle='rgba(5,5,5,.55)';g.beginPath();g.ellipse(500,870,26,38,0,0,TAU);g.fill();
-  return c;
+  return frozen(c);
 })();
